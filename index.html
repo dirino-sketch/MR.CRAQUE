@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MR.CRAQUE — Jogo de Carreira no Futebol</title>
+<title>MR.CRAQUE 3.5 — Jogo de Carreira no Futebol</title>
 <meta name="description" content="Jogue MR.CRAQUE, um simulador de carreira no futebol. Crie seu jogador, evolua habilidades, escolha entre Brasil e Europa, dispute campeonatos e conquiste títulos.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b110d">
@@ -21,7 +21,7 @@
 {"@context":"https://schema.org","@type":"VideoGame","name":"MR.CRAQUE","description":"Simulador de carreira de futebol para navegador. Crie um jogador, evolua habilidades, dispute ligas e copas no Brasil e na Europa e conquiste títulos.","inLanguage":"pt-BR","applicationCategory":"GameApplication","genre":"Sports"
 }
 </script>
-<meta name="claude:search" content="MR.CRAQUE 3.4, simulador de carreira de futebol. Escolha Europa ou Brasil, receba salário por período, dispute ligas, copas nacionais, torneios continentais, estaduais e Mundial de Clubes, acompanhe evolução, mercado e títulos.">
+<meta name="claude:search" content="MR.CRAQUE 3.5, simulador de carreira de futebol. Escolha Europa ou Brasil, receba salário por período, dispute ligas, copas nacionais, torneios continentais, estaduais e Mundial de Clubes, acompanhe evolução, mercado e títulos.">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -195,6 +195,12 @@ const EURO_LEAGUE_DEFS=[
   {name:'Bundesliga',country:'Alemanha',base:70,teams:['FC Rheinstadt','Nordberg 09','SV Donaubrücke','VfB Elbtal','FC Schwarzwald','SC Hannover Nord','1. FC Bergstadt','FC Alpenhof','FC Weserburg','SV Sachsenbrunn','Eintracht Mainau','FC Harzgipfel','VfL Ostseeküste','SC Rhein-Ruhr','FC Böhmerwald','SV Kaiserwinkel','FC Moselbrücke','TSV Bergisch Land','FC Isarstadt','SV Nordlicht']},
   {name:'Ligue 1',country:'França',base:66,teams:['FC Lyon Soleil','AS Provence','Stade Bordeaux Vin','RC Lille Nord','OGC Côte Azur','FC Toulon Mar','AS Alsácia','Montpellier Garrigue','FC Loire Fleuve','AS Champagne','Stade Normandie','RC Bretagne','FC Savoie Alpes','AS Occitan','Stade Lorraine','FC Pyrénées','Stade Vendée','AS Aquitaine Verde','FC Gascogne','RC Picardie']},
   {name:'Primeira Liga',country:'Portugal',base:60,teams:['Tejo Lisboa FC','Académica Douro','Vitória Algarve','SC Minho','FC Serra da Estrela','CD Açores','Boavista Atlântico','União Coimbra','SC Alentejo','FC Madeira Sol','CD Ribatejo','Académico Beira','FC Setúbal Mar','CD Leiria Azul','Vitória Fronteira','SC Trás-os-Montes','CD Penafiel Rio','FC Santo Porto','SC Barcelos Verde','CD Tomar Templo']}
+  ,{name:'Eredivisie',country:'Países Baixos',base:65,teams:['Amsterdam Noord','Rotterdam Maas','Utrecht FC','Eindhoven Rood','Den Haag United','Twente Oranje','Groningen Groen','Alkmaar Athletic','Arnhem Vitesse','Nijmegen NEC','Heerenveen SC','Zwolle FC','Breda NAC','Tilburg Willem','Sittard Fortuna','Deventer Go Ahead','Almere City','Volendam FC','Heracles Almelo','Sparta Rijnmond']},
+  {name:'Belgian Pro League',country:'Bélgica',base:64,teams:['Bruxelas Royal','Antuérpia FC','Bruges Azul','Genk Mineiros','Gent Gante','Anderlecht Roxo','Standard Liège','Charleroi Sporting','Mechelen KV','Leuven OH','Kortrijk FC','Westerlo Kempen','Cercle Brugge','Sint-Truiden','Eupen AS','Waregem Zulte','Beerschot VA','Lokeren FC','Mons Athletic','Namur United']},
+  {name:'Liga Argentina',country:'Argentina',base:68,teams:['Buenos Aires Athletic','Rosario Central Norte','Córdoba Unido','La Plata Estudiantes','Mendoza Andina','Avellaneda Racing','Santa Fe Colón','Tucumán Atlético','Lanús Granate','Mar del Plata','San Lorenzo Sur','River Plateado','Boca del Puerto','Vélez Oeste','Huracán Porteño','Newells del Paraná','Godoy Cruz','Belgrano Córdoba','Argentinos del Sol','Tigre Victoria']},
+  {name:'Liga MX',country:'México',base:67,teams:['Ciudad de México Águilas','Guadalajara Rojiblanco','Monterrey Norte','Tigres del Golfo','Puebla Franja','Toluca Rojo','León Esmeralda','Pachuca Mineros','Santos Laguna','Tijuana Frontera','Querétaro Gallos','Atlas Rojinegro','Necaxa Rayos','Mazatlán FC','Juárez Bravos','San Luis Atlético','Morelia Canarios','Veracruz Puerto','Oaxaca Unido','Cancún Caribe']},
+  {name:'Major League Soccer',country:'Estados Unidos',base:66,teams:['New York Empire','Los Angeles Stars','Miami Coast','Seattle Emeralds','Chicago Fireline','Boston Harbor','Dallas Rangers','Houston Dynamo','Atlanta United','Portland Pines','San Diego Wave','Austin Verde','Orlando City','Philadelphia Union','Denver Summit','Nashville Sound','Charlotte Crown','Columbus Crew','Toronto North','Vancouver Peaks']} 
+
 ];
 const BRA_LEAGUE_DEFS=[
   {name:'Brasileirão Série A',country:'Brasil',base:73,states:['RJ','SP','SP','SP','SP','RS','RS','MG','MG','RJ','RJ','RJ','BA','CE','CE','PE','BA','SP','PR','GO'],teams:['Flamengo','Palmeiras','Corinthians','São Paulo','Santos','Grêmio','Internacional','Atlético-MG','Cruzeiro','Botafogo','Fluminense','Vasco','Bahia','Fortaleza','Ceará','Sport','Vitória','Red Bull Bragantino','Athletico Paranaense','Goiás']},
@@ -203,7 +209,7 @@ const BRA_LEAGUE_DEFS=[
   {name:'Brasileirão Série D',country:'Brasil',base:50,states:['DF','DF','GO','GO','MT','MT','RO','AM','AP','RR','AL','BA','PE','PI','TO','SP','SP','PR','PR','SC'],teams:['Brasiliense','Gama','Anápolis','Aparecidense','Mixto','Luverdense','Porto Velho','Manaus FC','Trem','São Raimundo-RR','ASA','Juazeirense','Retrô','Altos','Tocantinópolis','Inter de Limeira','Marília','Cianorte','Azuriz','Hercílio Luz']}
 ];
 let LEAGUE_DEFS=EURO_LEAGUE_DEFS;
-const NATIONS=['Brasil','Inglaterra','Espanha','Itália','Alemanha','França','Portugal','Argentina'];
+const NATIONS=['Brasil','Inglaterra','Espanha','Itália','Alemanha','França','Portugal','Argentina','Uruguai','Colômbia','Chile','Paraguai','Equador','México','Estados Unidos','Países Baixos','Bélgica','Croácia','Japão','Coreia do Sul','Nigéria','Senegal','Marrocos','Costa do Marfim','Gana','Suécia','Noruega','Dinamarca','Suíça','Áustria','Turquia','Austrália'];
 const NAT_QUOTA={Goleiro:2,Defensor:5,Meia:5,Atacante:3};
 const PERS={
   'Líder':'Puxa o grupo e costuma ganhar a braçadeira cedo.',
@@ -634,6 +640,7 @@ function playContRound(day){
 }
 function playRound(){
   if(S.round>=ROUNDS||S.stage!=='play')return;
+  if(S.round===S.blockStart&&(S.trainingUsed||0)<1){S.err='Antes de iniciar este período, conclua um treino.';render();return;}
   const r=S.round;
   if(r<LEAGUE_ROUNDS){LEAGUE_DEFS.forEach((_,li)=>S.leagueFx[li][r].forEach(([h,a])=>playMatch(h,a,true,`${LEAGUE_DEFS[li].name} · Rodada ${r+1}`)));}
   const contDay=(S.contSchedule||[]).indexOf(r);
@@ -648,6 +655,7 @@ function nextPeriodEnd(){return [6,12,18,24,30,38].find(x=>x>S.round)||ROUNDS;}
 function periodNumber(){return Math.min(6,[6,12,18,24,30,38].findIndex(x=>x>S.round)+1);}
 function playPeriod(){
   if(S.stage!=='play'||S.round>=ROUNDS)return;
+  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
   const target=nextPeriodEnd();
   S.autoSim=false;
   S.err='';
@@ -657,10 +665,12 @@ function playPeriod(){
   render();
 }
 function playSeason(){
-  while(S.round<ROUNDS&&S.stage==='play')playRound();
+  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
+  while(S.round<ROUNDS&&S.stage==='play'){if(S.round===S.blockStart&&(S.trainingUsed||0)<1)break;playRound();}
   render();
 }
 function simulateSeason(){
+  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
   S.autoSim=true;
   S.err='';
   try{ playSeason(); }catch(e){ console.error(e); S.err='Erro na simulação: '+e.message; S.autoSim=false; render(); }
@@ -716,6 +726,7 @@ function closeBlock(modal){
   S.blockStart=S.round;
   S.blockBase={j:cur.j,g:cur.g,a:cur.a,dr:cur.dr,cc:cur.cc};
   S.blockMatches=[];
+  S.trainingUsed=0;S.trainingAttrs=[];
   S.objective=makePeriodObjective();
   if(modal){S.lastBlock=sum;S.stage='block';}
 }
@@ -812,36 +823,25 @@ function internationalBreak(){
 
 /* ====== Prêmios, recordes e notícias (seções 11 a 15) ====== */
 function computeAwards(){
-  const all=Object.values(S.players).filter(p=>p.s.j>=8);
-  const young=all.filter(p=>p.age<=23);
+  const all=Object.values(S.players).filter(p=>p.s.j>=5);
   const out=[];
   const best=(list,f)=>list.reduce((b,x)=>(b===null||f(x)>f(b))?x:b,null);
   const avgR=p=>p.s.rn?p.s.rt/p.s.rn:0;
-  const gain=p=>p.ovrNow-(p.ovrStart??p.ovrNow);
   const add=(award,p,crit)=>{
     if(!p)return;
     out.push({award,name:p.name,team:S.teams[p.team].name,me:p.id===S.meId,crit,age:p.age});
     p.c.awards.push(`${award} · temporada ${S.season}`);
   };
-  add('Chuteira de Ouro',best(all,p=>p.s.g),'Mais gols na temporada');
-  add('Bola de Ouro',best(all,p=>p.s.g*3+p.s.a*2+p.s.dr*.4+(p.s.cc/p.s.j)*6+S.teams[p.team].P/38*5),'Pontuação geral: gols, assistências, dribles, consistência e pontos do clube');
-  add('The Best',best(all.filter(p=>p.s.j>=12),p=>avgR(p)*8+p.s.g*1.8+p.s.a*1.25+p.s.motm*2+S.teams[p.team].P/38*4),'Melhor combinação de nota média, impacto individual e desempenho coletivo');
-  add('Artilheiro do Ano',best(all,p=>p.s.g),'Maior número de gols em todas as competições da temporada');
-  add('Jovem do Ano',best(all.filter(p=>p.age<=21),p=>avgR(p)*7+p.s.g*1.2+p.s.a+p.pot*.08),'Melhor temporada entre jogadores de até 21 anos');
-  add('Rei dos Dribles',best(all,p=>p.s.dr),'Mais dribles na temporada');
-  add('Melhor Assistente',best(all,p=>p.s.a),'Mais assistências na temporada');
-  add('Muralha de Ouro',best(all.filter(p=>p.pos==='Defensor'||p.pos==='Goleiro'),p=>p.s.cc/p.s.j),'Maior consistência defensiva (defensores e goleiros)');
-  add('Melhor Jovem',best(young,p=>avgR(p)*10+p.pot/10),'Maior nota média até 23 anos, com peso no potencial');
-  add('Melhor Jogador da Temporada',best(all.filter(p=>p.s.j>=10),avgR),'Maior nota média na temporada');
-  add('Melhor Goleiro',best(all.filter(p=>p.pos==='Goleiro'&&p.s.j>=5),p=>avgR(p)+p.s.cs*.015+p.s.sv*.005),'Nota média, jogos sem sofrer gols e defesas');
-  add('Luva de Ouro',best(all.filter(p=>p.pos==='Goleiro'&&p.s.j>=5),p=>p.s.cs*2+p.s.sv*.2),'Mais jogos sem sofrer gols e defesas');
-  add('Melhor Defensor',best(all.filter(p=>p.pos==='Defensor'),avgR),'Maior nota média entre defensores');
-  add('Melhor Meia',best(all.filter(p=>p.pos==='Meia'),avgR),'Maior nota média entre meias');
-  add('Melhor Atacante',best(all.filter(p=>p.pos==='Atacante'),avgR),'Maior nota média entre atacantes');
-  if(S.finalMotm!=null&&S.players[S.finalMotm])add('Melhor Jogador da Final',S.players[S.finalMotm],'Melhor em campo da final da Liga dos Campeões');
-  add('Revelação do Ano',best(young.filter(p=>p.age<=21),gain),'Maior ganho de overall na temporada até 21 anos');
-  add('Maior Evolução',best(all,gain),'Maior ganho de overall na temporada');
-  if(S.copaBest!=null&&S.players[S.copaBest])add('Melhor Jogador da Copa',S.players[S.copaBest],'Mais gols e assistências pela seleção campeã');
+  add('Bola de Ouro',best(all,p=>p.s.g*3+p.s.a*2+avgR(p)*2+p.s.motm*2+S.teams[p.team].P/38*4),'Melhor desempenho geral da temporada');
+  add('The Best',best(all.filter(p=>p.s.j>=8),p=>avgR(p)*8+p.s.g*1.8+p.s.a*1.25+p.s.motm*2+S.teams[p.team].P/38*4),'Combinação de nota média, gols, assistências e impacto coletivo');
+  add('Luva de Ouro',best(all.filter(p=>p.pos==='Goleiro'&&p.s.j>=5),p=>p.s.cs*2+p.s.sv*.2),'Mais jogos sem sofrer gols e defesas entre goleiros');
+  add('Golden Boy',best(all.filter(p=>p.age<=21),p=>avgR(p)*7+p.s.g*1.2+p.s.a+p.pot*.08),'Melhor temporada entre jogadores de até 21 anos');
+  add('Chuteira de Ouro',best(all,p=>p.s.g),'Maior número de gols em todas as competições');
+  {
+    const conmebolCountries=['Brasil','Argentina'];
+    const americas=all.filter(p=>p.s.j>=5&&conmebolCountries.includes(LEAGUE_DEFS[S.teams[p.team].li]?.country));
+    if(americas.length)add('Rei das Américas',best(americas,p=>p.s.g*2+p.s.a*1.5+avgR(p)*2+p.s.motm+S.teams[p.team].P/38*3),'Melhor jogador atuando em clubes da CONMEBOL');
+  }
   return out;
 }
 function addCareerAll(){
@@ -1209,7 +1209,7 @@ function endSeason(){
   S.lastAwards=awards;
   awards.forEach(a=>{
     if(a.award==='Bola de Ouro')S.news.unshift({season:S.season,text:`${a.name} conquista a Bola de Ouro.`});
-    if(a.award==='Revelação do Ano')S.news.unshift({season:S.season,text:`${a.name} é a revelação do ano, com grande evolução.`});
+    if(a.award==='Rei das Américas')S.news.unshift({season:S.season,text:`${a.name} conquista o prêmio Rei das Américas.`});
   });
   const recordesMe=updateRecords();
   Object.values(S.players).forEach(q=>{
@@ -1738,10 +1738,10 @@ function renderGame(){
       <p class="muted">Cada período reúne partidas do campeonato nacional e, conforme o calendário, copas e torneios continentais. O salário é depositado ao fechar o período.</p>
       <div style="margin-top:14px"><button class="primary" style="width:100%" ${busy?'disabled':''} onclick="playPeriod()">Simular próximo período (${nextPeriodEnd()-S.round} rodadas)</button></div>
     </div>
-    <div class="sec"><h2>Treinos da temporada</h2>
-      <p class="muted">Você tem dois treinos por temporada: um no 1º mês e outro no 3º mês. Escolha um foco em cada janela.</p>
-      ${['Físico','Inteligência','Controle','Chute','Magia'].map(name=>{const done=(S.trainingUsed||0)>=2;const windowOpen=(S.trainingUsed||0)===0?S.round<6:((S.trainingUsed||0)===1&&S.round>=12&&S.round<18);return `<div class="opt"><div><b>${name}</b><div class="muted">${done?'Dois treinos concluídos':windowOpen?'Disponível para escolher agora':(S.trainingUsed||0)===0?'Treino do 1º mês':'Treino do 3º mês'}</div></div><button ${done||!windowOpen?'disabled':''} onclick="trainNow('${name}')">Treinar</button></div>`;}).join('')}
-      <p class="muted" style="margin-top:8px">A evolução depende do potencial do jogador. Cada treino fortalece os atributos ligados ao foco escolhido.</p>
+    <div class="sec"><h2>Treino obrigatório do período</h2>
+      <p class="muted">É obrigatório concluir um treino antes de avançar cada período. Escolha um dos cinco focos; depois de treinar, o botão de simulação será liberado.</p>
+      ${['Físico','Inteligência','Controle','Chute','Magia'].map(name=>{const done=(S.trainingUsed||0)>=1;return `<div class="opt"><div><b>${name}</b><div class="muted">${done?`Treino concluído: ${(S.trainingAttrs||[]).slice(-1)[0]||name}`:'Disponível agora'}</div></div><button ${done?'disabled':''} onclick="trainNow('${name}')">${done?'Concluído':'Treinar'}</button></div>`;}).join('')}
+      <p class="muted" style="margin-top:8px">O treino fortalece os atributos ligados ao foco escolhido. Um novo treino será liberado no próximo período.</p>
     </div>
     <div class="sec"><h2>Desenvolvimento do jogador</h2>
       <div class="attr"><span class="n">Forma</span><div class="bar"><i style="width:${Math.round(p.form??50)}%"></i></div><b>${Math.round(p.form??50)}</b></div>
@@ -1789,7 +1789,7 @@ function renderGame(){
     const titles=S.titles.length?S.titles.map(t=>trophyCard(t.name,`Temporada ${t.season}`)).join(''):'<p class="muted">Nenhum título de clube ainda.</p>';
     const cups=(S.cupChamps||[]).filter(t=>t.team===S.teams[p.team].name);
     const nat=S.natTitles.length?S.natTitles.map(t=>`<div class="opt"><span class="muted">Temporada ${t.season}</span><b>${t.name} · ${t.nation}</b></div>`).join(''):'<p class="muted">Nenhum título com a seleção ainda.</p>';
-    const awards=p.c.awards.length?p.c.awards.map(a=>{const parts=a.split(' · temporada ');return trophyCard(parts[0],parts[1]?`Temporada ${parts[1]}`:'Prêmio individual');}).join(''):'<p class="muted">Nenhum prêmio individual ainda.</p>';
+    const allowedAwards=['Bola de Ouro','The Best','Luva de Ouro','Golden Boy','Chuteira de Ouro','Rei das Américas'];const visibleAwards=(p.c.awards||[]).filter(a=>allowedAwards.includes(a.split(' · temporada ')[0]));const awards=visibleAwards.length?visibleAwards.map(a=>{const parts=a.split(' · temporada ');return trophyCard(parts[0],parts[1]?`Temporada ${parts[1]}`:'Prêmio individual');}).join(''):'<p class="muted">Nenhum prêmio individual ainda.</p>';
     body=`
     <div class="sec"><h2>Galeria de conquistas</h2><p class="muted">Cada taça guarda a temporada em que você entrou para a história.</p>${titles}</div>
     <div class="sec"><h2>Copas nacionais conquistadas</h2>${cups.map(t=>`<div class="opt"><span class="muted">Temporada ${t.season}</span><b>${t.league}</b></div>`).join('')||'<p class="muted">Nenhuma copa nacional ainda.</p>'}</div>
@@ -1852,8 +1852,7 @@ function renderMarket(){
 function changeTactic(v){S.tactics=v;S.coach.trust=clamp(S.coach.trust+(v==='Equilibrado'?1:0),0,100);render();}
 function trainNow(focus){
   const p=me(),used=S.trainingUsed||0;
-  const windowOpen=used===0?S.round<6:(used===1&&S.round>=12&&S.round<18);
-  if(used>=2||!windowOpen){S.err='Esse treino não está disponível neste período.';return render();}
+  if(used>=1){S.err='Você já concluiu o treino obrigatório deste período.';return render();}
   const map={
     'Físico':['fis','vel'],
     'Inteligência':['pas','def','pst'],
