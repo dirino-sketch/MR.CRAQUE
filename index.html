@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MR.CRAQUE — Jogo de Carreira no Futebol</title>
+<title>MR.CRAQUE 3.6 — Jogo de Carreira no Futebol</title>
 <meta name="description" content="Jogue MR.CRAQUE, um simulador de carreira no futebol. Crie seu jogador, evolua habilidades, escolha entre Brasil e Europa, dispute campeonatos e conquiste títulos.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b110d">
@@ -21,7 +21,7 @@
 {"@context":"https://schema.org","@type":"VideoGame","name":"MR.CRAQUE","description":"Simulador de carreira de futebol para navegador. Crie um jogador, evolua habilidades, dispute ligas e copas no Brasil e na Europa e conquiste títulos.","inLanguage":"pt-BR","applicationCategory":"GameApplication","genre":"Sports"
 }
 </script>
-<meta name="claude:search" content="MR.CRAQUE, simulador de carreira de futebol. Escolha Europa ou Brasil, receba salário por período, dispute ligas, copas nacionais, torneios continentais, estaduais e Mundial de Clubes, acompanhe evolução, mercado e títulos.">
+<meta name="claude:search" content="MR.CRAQUE 3.6, simulador de carreira de futebol. Escolha Europa ou Brasil, receba salário por período, dispute ligas, copas nacionais, torneios continentais, estaduais e Mundial de Clubes, acompanhe evolução, mercado e títulos.">
 <link rel="preconnect" href="https://fonts.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -640,7 +640,7 @@ function playContRound(day){
 }
 function playRound(){
   if(S.round>=ROUNDS||S.stage!=='play')return;
-  if(S.round===S.blockStart&&(S.trainingUsed||0)<1){S.err='Antes de iniciar este período, conclua um treino.';render();return;}
+  if(S.round===S.blockStart&&trainingRequired()&&(S.trainingUsed||0)<1){S.err='Antes de iniciar este período, conclua o treino programado.';render();return;}
   const r=S.round;
   if(r<LEAGUE_ROUNDS){LEAGUE_DEFS.forEach((_,li)=>S.leagueFx[li][r].forEach(([h,a])=>playMatch(h,a,true,`${LEAGUE_DEFS[li].name} · Rodada ${r+1}`)));}
   const contDay=(S.contSchedule||[]).indexOf(r);
@@ -653,9 +653,10 @@ function playRound(){
 }
 function nextPeriodEnd(){return [6,12,18,24,30,38].find(x=>x>S.round)||ROUNDS;}
 function periodNumber(){return Math.min(6,[6,12,18,24,30,38].findIndex(x=>x>S.round)+1);}
+function trainingRequired(){return [1,3].includes(periodNumber());}
 function playPeriod(){
   if(S.stage!=='play'||S.round>=ROUNDS)return;
-  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
+  if(trainingRequired()&&(S.trainingUsed||0)<1){S.err='Treino obrigatório no período 1 e no período 3: escolha um foco antes de avançar.';render();return;}
   const target=nextPeriodEnd();
   S.autoSim=false;
   S.err='';
@@ -665,12 +666,12 @@ function playPeriod(){
   render();
 }
 function playSeason(){
-  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
-  while(S.round<ROUNDS&&S.stage==='play'){if(S.round===S.blockStart&&(S.trainingUsed||0)<1)break;playRound();}
+  if(trainingRequired()&&(S.trainingUsed||0)<1){S.err='Treino obrigatório no período 1 e no período 3: escolha um foco antes de avançar.';render();return;}
+  while(S.round<ROUNDS&&S.stage==='play'){if(S.round===S.blockStart&&trainingRequired()&&(S.trainingUsed||0)<1)break;playRound();}
   render();
 }
 function simulateSeason(){
-  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
+  if(trainingRequired()&&(S.trainingUsed||0)<1){S.err='Treino obrigatório no período 1 e no período 3: escolha um foco antes de avançar.';render();return;}
   S.autoSim=true;
   S.err='';
   try{ playSeason(); }catch(e){ console.error(e); S.err='Erro na simulação: '+e.message; S.autoSim=false; render(); }
@@ -1738,11 +1739,11 @@ function renderGame(){
       <p class="muted">Cada período reúne partidas do campeonato nacional e, conforme o calendário, copas e torneios continentais. O salário é depositado ao fechar o período.</p>
       <div style="margin-top:14px"><button class="primary" style="width:100%" ${busy?'disabled':''} onclick="playPeriod()">Simular próximo período (${nextPeriodEnd()-S.round} rodadas)</button></div>
     </div>
-    <div class="sec"><h2>Treino obrigatório do período</h2>
-      <p class="muted">É obrigatório concluir um treino antes de avançar cada período. Escolha um dos cinco focos; depois de treinar, o botão de simulação será liberado.</p>
+    ${trainingRequired()?`<div class="sec"><h2>Treino ${periodNumber()===1?'do 1º período':'do 3º período'}</h2>
+      <p class="muted">O treino acontece somente nos períodos 1 e 3 da temporada. Escolha um dos cinco focos; depois de treinar, a simulação será liberada.</p>
       ${['Físico','Inteligência','Controle','Chute','Magia'].map(name=>{const done=(S.trainingUsed||0)>=1;return `<div class="opt"><div><b>${name}</b><div class="muted">${done?`Treino concluído: ${(S.trainingAttrs||[]).slice(-1)[0]||name}`:'Disponível agora'}</div></div><button ${done?'disabled':''} onclick="trainNow('${name}')">${done?'Concluído':'Treinar'}</button></div>`;}).join('')}
-      <p class="muted" style="margin-top:8px">O treino fortalece os atributos ligados ao foco escolhido. Um novo treino será liberado no próximo período.</p>
-    </div>
+      <p class="muted" style="margin-top:8px">O treino fortalece os atributos ligados ao foco escolhido.</p>
+    </div>`:`<div class="sec"><h2>Treino</h2><p class="muted">Não há treino programado neste período. Os treinos da temporada acontecem somente no 1º e no 3º período.</p></div>`}
     <div class="sec"><h2>Desenvolvimento do jogador</h2>
       <div class="attr"><span class="n">Forma</span><div class="bar"><i style="width:${Math.round(p.form??50)}%"></i></div><b>${Math.round(p.form??50)}</b></div>
       <div class="attr"><span class="n">Mental</span><div class="bar"><i style="width:${p.mental??50}%"></i></div><b>${Math.round(p.mental??50)}</b></div>
@@ -1852,7 +1853,8 @@ function renderMarket(){
 function changeTactic(v){S.tactics=v;S.coach.trust=clamp(S.coach.trust+(v==='Equilibrado'?1:0),0,100);render();}
 function trainNow(focus){
   const p=me(),used=S.trainingUsed||0;
-  if(used>=1){S.err='Você já concluiu o treino obrigatório deste período.';return render();}
+  if(!trainingRequired()){S.err='O treino só está disponível no 1º e no 3º período.';return render();}
+  if(used>=1){S.err='Você já concluiu o treino deste período.';return render();}
   const map={
     'Físico':['fis','vel'],
     'Inteligência':['pas','def','pst'],
