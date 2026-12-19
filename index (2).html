@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MR.CRAQUE 3.5 — Jogo de Carreira no Futebol</title>
+<meta name="description" content="Jogue MR.CRAQUE, um simulador de carreira no futebol. Crie seu jogador, evolua habilidades, escolha entre Brasil e Europa, dispute campeonatos e conquiste títulos.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b110d">
+<meta name="application-name" content="MR.CRAQUE">
+<meta name="keywords" content="MR.CRAQUE, jogo de futebol, simulador de carreira, carreira de jogador, futebol, jogo de navegador">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MR.CRAQUE">
+<meta property="og:title" content="MR.CRAQUE — Jogo de Carreira no Futebol">
+<meta property="og:description" content="Crie seu jogador, evolua na carreira, dispute campeonatos no Brasil e na Europa e conquiste sua glória.">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MR.CRAQUE — Jogo de Carreira no Futebol">
+<meta name="twitter:description" content="Um simulador de carreira no futebol para jogar direto no navegador.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"MR.CRAQUE","description":"Simulador de carreira de futebol para navegador. Crie um jogador, evolua habilidades, dispute ligas e copas no Brasil e na Europa e conquiste títulos.","inLanguage":"pt-BR","applicationCategory":"GameApplication","genre":"Sports"
+}
+</script>
+<meta name="claude:search" content="MR.CRAQUE 3.5, simulador de carreira de futebol. Escolha Europa ou Brasil, receba salário por período, dispute ligas, copas nacionais, torneios continentais, estaduais e Mundial de Clubes, acompanhe evolução, mercado e títulos.">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#0b110d;--surface:#121c16;--ink:#eef3ee;--muted:#8ea096;--pitch:#33c46e;--pitch-ink:#06130b;--chalk:#22332a;--loss:#e6735f;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+#wm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:19vw;white-space:nowrap;color:var(--ink);opacity:.05;pointer-events:none;user-select:none;z-index:0}
+#app{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:34px;line-height:1;margin:0 0 6px}
+h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:21px;margin:0 0 8px}
+.brand{font-size:72px;line-height:.9;letter-spacing:-.02em}
+.muted{color:var(--muted);font-size:14px}
+.warn{color:var(--loss);font-size:14px}
+.sec{border-top:1px solid var(--chalk);padding:14px 0 18px;margin-top:14px}
+.sec.top{border-top:3px solid var(--pitch)}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.ovr{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:76px;line-height:.85;color:var(--pitch)}
+.ovr-lbl{font-size:12px;color:var(--muted);text-align:right}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--chalk);border-radius:14px;padding:12px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pitch);outline-offset:2px}
+button.primary{background:var(--pitch);border-color:var(--pitch);color:var(--pitch-ink);font-weight:600}
+button.on{background:var(--pitch);border-color:var(--pitch);color:var(--pitch-ink);font-weight:600}
+button.big{width:100%;padding:16px;font-size:17px;text-align:left;margin-bottom:10px}
+button:disabled{opacity:.35;cursor:default}
+button{-webkit-tap-highlight-color:transparent}
+input{font:inherit;color:var(--ink);width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--chalk);background:var(--surface)}
+label{display:block;margin:14px 0 6px;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.attr{display:flex;align-items:center;gap:10px;margin:9px 0}
+.attr .n{width:116px;font-size:14px}
+.attr b{width:32px;text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:20px}
+.bar{height:8px;background:var(--chalk);flex:1;overflow:hidden;border-radius:8px}
+.bar i{display:block;height:100%;background:var(--pitch);border-radius:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border-left:3px solid var(--pitch);padding:4px 10px}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1}
+.stat span{font-size:13px;color:var(--muted)}
+.log{font-size:14px;padding:7px 0;border-bottom:1px solid var(--chalk)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 3px;border-bottom:1px solid var(--chalk);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:13px}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal}
+tr.me td{background:color-mix(in srgb,var(--pitch) 18%,transparent);font-weight:600}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--chalk)}
+.tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;color:var(--pitch);border:1px solid var(--pitch);border-radius:999px;padding:2px 10px;margin-right:6px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.sheet{background:var(--surface);color:var(--ink);border-top:4px solid var(--pitch);border-radius:18px;padding:20px;width:100%;max-width:440px;max-height:88vh;overflow:auto}
+
+/* Contrato e apresentação da camisa */
+.paper{position:relative;background:#fff;color:#202020;padding:24px 22px 30px;margin:18px 0;border-radius:3px;min-height:260px;box-shadow:0 8px 22px #0003;border:1px solid #ddd;transform:rotate(-.5deg);font-family:Georgia,serif;line-height:1.65;overflow:hidden}
+.paper-head{text-align:center;font-weight:bold;letter-spacing:1px;border-bottom:1px solid #aaa;padding-bottom:10px;margin-bottom:18px}
+.signature-line{margin-top:36px;border-bottom:1px solid #555;width:70%;height:38px}.signature-ink{font-family:cursive;font-size:24px;color:#163d80;display:inline-block;animation:write-sign 2.4s ease-out both;white-space:nowrap;overflow:hidden;max-width:100%}.paper small{color:#555}.pen{position:absolute;right:15px;bottom:22px;font-size:38px;transform:rotate(-35deg);filter:drop-shadow(2px 3px 2px #777)}
+.sign-hand{font-size:40px;text-align:right;margin-top:-34px;animation:hand-write 2.4s ease-in-out infinite alternate;transform-origin:70% 80%}
+@keyframes write-sign{from{width:0;opacity:.2}to{width:100%;opacity:1}}@keyframes hand-write{from{transform:translate(-25px,-5px) rotate(-18deg)}to{transform:translate(0,0) rotate(8deg)}}
+.jersey-scene{height:270px;margin:20px 0;background:linear-gradient(180deg,#1a2632,#34495e);border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;perspective:600px}
+.jersey{width:150px;height:190px;background:linear-gradient(135deg,#f4f4f4,#d8d8d8);clip-path:polygon(25% 0,40% 8%,60% 8%,75% 0,100% 18%,83% 42%,72% 32%,72% 100%,28% 100%,28% 32%,17% 42%,0 18%);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#222;gap:12px;box-shadow:0 8px 18px #0005;animation:shirt-lift 2s ease-out both}.jersey span{font-size:10px;font-weight:bold;max-width:80px;text-align:center}.jersey b{font-size:52px;font-family:Impact,sans-serif}.arm{position:absolute;width:42px;height:160px;background:linear-gradient(90deg,#d7a27d,#f0c5a4);border-radius:30px;top:145px;z-index:2}.left-arm{left:calc(50% - 105px);transform:rotate(28deg);animation:grab-left 2s ease-out both}.right-arm{right:calc(50% - 105px);transform:rotate(-28deg);animation:grab-right 2s ease-out both}.hands{position:absolute;bottom:12px;font-size:36px;z-index:3;animation:grab-hands 2s ease-out both}@keyframes shirt-lift{0%{transform:translateY(120px) rotateX(25deg);opacity:.4}70%{transform:translateY(-12px) rotateX(0);opacity:1}100%{transform:translateY(0)}}@keyframes grab-left{0%{transform:translateY(100px) rotate(50deg)}100%{transform:translateY(-10px) rotate(28deg)}}@keyframes grab-right{0%{transform:translateY(100px) rotate(-50deg)}100%{transform:translateY(-10px) rotate(-28deg)}}@keyframes grab-hands{0%{transform:translateY(80px);opacity:0}100%{transform:translateY(0);opacity:1}}
+
+/* MR.CRAQUE 3.3 · acabamento visual responsivo */
+:root{--paper:#07110c;--surface:#111f17;--chalk:#263b2e;--pitch:#55e58a;--muted:#9aafa2}
+body{background:radial-gradient(ellipse at 12% -8%,#17452b 0,transparent 38%),radial-gradient(ellipse at 100% 22%,#102d20 0,transparent 32%),linear-gradient(160deg,#07110c,#09150f 55%,#06100b);background-attachment:fixed}
+#app{max-width:900px;padding:clamp(16px,3vw,30px) clamp(14px,3vw,28px) 56px}
+.brand{font-size:clamp(58px,10vw,92px);letter-spacing:-.045em;text-shadow:0 10px 34px #0008}
+h1,h2{letter-spacing:-.015em}
+.sec{background:linear-gradient(145deg,rgba(19,34,25,.88),rgba(12,23,16,.76));border:1px solid rgba(124,174,139,.13);border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 12px 34px #0002;backdrop-filter:blur(8px)}
+.sec.top{border:1px solid rgba(85,229,138,.35);border-top:3px solid var(--pitch);background:linear-gradient(120deg,rgba(24,65,40,.92),rgba(12,25,17,.9))}
+.opt{border-bottom-color:rgba(154,190,164,.12)}
+button{transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease;box-shadow:0 3px 12px #0002}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(85,229,138,.65);box-shadow:0 8px 22px #0004}
+button.primary{box-shadow:0 7px 22px rgba(45,195,103,.2)}
+button.primary:hover:not(:disabled){background:#75f2a0;box-shadow:0 10px 28px rgba(45,195,103,.3)}
+.tabs{position:sticky;top:8px;z-index:5;padding:8px;background:rgba(7,17,12,.88);border:1px solid rgba(154,190,164,.15);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 8px 24px #0004}
+.tabs button{flex:1 1 auto;padding:10px 12px;font-size:13px}
+.bar{background:#20382a;height:9px;box-shadow:inset 0 1px 3px #0005}
+.bar i{background:linear-gradient(90deg,#2dbb67,#82f4a5);box-shadow:0 0 12px #55e58a55;transition:width .35s ease}
+.stat{background:linear-gradient(100deg,rgba(85,229,138,.08),transparent);border-radius:0 12px 12px 0;padding:9px 12px}
+.stat b,.ovr{ text-shadow:0 4px 18px #55e58a22 }
+.sheet{box-shadow:0 24px 80px #0009;border:1px solid rgba(85,229,138,.2)}
+.salary-up{display:inline-block;margin-top:5px;padding:4px 9px;border-radius:999px;background:rgba(85,229,138,.12);color:#8af5ad;font-weight:600;font-size:12px}
+.log{border-bottom-color:rgba(154,190,164,.12)}
+@media(min-width:760px){#app{padding-top:28px}.tabs{top:12px}.grid2{gap:14px}.sec{padding:22px;margin-top:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* MR.CRAQUE 3.4 · galeria de conquistas e animações cinematográficas */
+.award-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--award-line,#b88b36);border-radius:24px;padding:22px 18px;margin:14px 0;background:radial-gradient(circle at 50% 0%,var(--award-glow,#d5a83d33),transparent 62%),linear-gradient(145deg,#1b2b20,#0c1710 72%);text-align:center;box-shadow:0 18px 55px #0007}
+.award-hero:before{content:"";position:absolute;inset:-50%;z-index:-1;background:conic-gradient(from 0deg,transparent 0 35%,var(--award-glow,#d5a83d22) 45%,transparent 58% 100%);animation:award-aura 9s linear infinite}
+.award-hero:after{content:"✦  ·  ✧  ·  ✦";position:absolute;inset:12px 0 auto;color:var(--award-color,#f2c75c);font-size:17px;letter-spacing:18px;opacity:.55;animation:sparkle 2.2s ease-in-out infinite alternate;pointer-events:none}
+.award-art{position:relative;width:132px;height:132px;margin:8px auto 12px;display:grid;place-items:center;filter:drop-shadow(0 12px 18px #0008);animation:trophy-enter 1.1s cubic-bezier(.16,.9,.25,1.2) both}
+.award-art svg{width:100%;height:100%;overflow:visible}
+.award-art .award-glint{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,transparent 35%,var(--award-glow,#f3c95a33));animation:glint 2.4s ease-in-out infinite}
+.award-hero h2{font-size:clamp(25px,5vw,36px);color:var(--award-color,#f2c75c);text-shadow:0 3px 22px var(--award-glow,#f3c95a55);margin:4px 0}
+.award-hero .award-sub{color:#c6d4c9;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.award-hero .award-winner{font-size:19px;font-weight:700;margin-top:8px}
+.award-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.award-confetti i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;background:var(--award-color,#f2c75c);animation:confetti-fall 3.2s linear infinite;opacity:.8}
+.award-confetti i:nth-child(1){left:8%;animation-delay:-.2s}.award-confetti i:nth-child(2){left:19%;animation-delay:-1.7s}.award-confetti i:nth-child(3){left:32%;animation-delay:-.9s}.award-confetti i:nth-child(4){left:46%;animation-delay:-2.3s}.award-confetti i:nth-child(5){left:61%;animation-delay:-1.1s}.award-confetti i:nth-child(6){left:76%;animation-delay:-2.7s}.award-confetti i:nth-child(7){left:91%;animation-delay:-.5s}
+.trophy-card{--award-color:#c7cbd0;--award-glow:#c7cbd033;--award-line:#737b82;position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;overflow:hidden;padding:12px 14px;border:1px solid var(--award-line);border-radius:16px;margin:9px 0;background:linear-gradient(110deg,var(--award-glow),transparent 72%),rgba(7,15,10,.55)}
+.trophy-card:after{content:"";position:absolute;right:10px;top:50%;transform:translateY(-50%);width:96px;height:96px;opacity:.10;z-index:-1;background:var(--award-color);mask:radial-gradient(circle,black 0 42%,transparent 70%);filter:blur(8px)}
+.trophy-mini{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;color:var(--award-color);filter:drop-shadow(0 4px 8px var(--award-glow))}
+.trophy-mini svg{width:100%;height:100%}
+.trophy-card b{display:block;color:var(--award-color);font-family:'Barlow Condensed',sans-serif;font-size:21px;line-height:1.05}
+.trophy-card .muted{font-size:12px}
+.tier-gray{--award-color:#c5cbd0;--award-glow:#c5cbd033;--award-line:#68747b}
+.tier-bronze{--award-color:#d99a62;--award-glow:#d99a6240;--award-line:#a86d42}
+.tier-silver{--award-color:#e0e8ef;--award-glow:#b9d3e844;--award-line:#93a8b8}
+.tier-gold{--award-color:#ffd76a;--award-glow:#f2bd3f55;--award-line:#c79732}
+.tier-elite{--award-color:#d6a4ff;--award-glow:#a45cff55;--award-line:#9864d0}
+.tier-diamond{--award-color:#83e9ff;--award-glow:#40c8ef55;--award-line:#43a9c7}
+.tier-legend{--award-color:#ff9bc9;--award-glow:#ed4e9c55;--award-line:#bf4c87}
+.trophy-card .tier-label{margin-left:auto;align-self:flex-start;border:1px solid var(--award-line);color:var(--award-color);border-radius:99px;padding:3px 8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+@keyframes trophy-enter{0%{transform:translateY(90px) scale(.45) rotate(-18deg);opacity:0}65%{transform:translateY(-12px) scale(1.08) rotate(5deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0)}}
+@keyframes award-aura{to{transform:rotate(360deg)}}@keyframes sparkle{from{opacity:.2;transform:translateY(2px)}to{opacity:.8;transform:translateY(-4px)}}
+@keyframes glint{0%,100%{opacity:.15;transform:scale(.88)}50%{opacity:.8;transform:scale(1.12)}}
+@keyframes confetti-fall{0%{transform:translateY(-10px) rotate(0);opacity:0}12%{opacity:.9}100%{transform:translateY(330px) rotate(520deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.award-hero:before,.award-hero:after,.award-art,.award-art .award-glint,.award-confetti i{animation:none!important}}
+@media(max-width:520px){.award-hero{padding:18px 12px}.award-art{width:112px;height:112px}.trophy-card .tier-label{font-size:9px}}
+
+
+.award-lift-scene{width:min(100%,230px);height:170px;margin:4px auto 12px;position:relative;filter:drop-shadow(0 12px 16px #0008)}
+.award-lift-scene svg{width:100%;height:100%;overflow:visible}
+.award-lift-scene .lift-prize{transform-origin:90px 58px;animation:lift-prize 1.35s cubic-bezier(.2,.85,.2,1) both}
+.award-lift-scene .lift-arms{transform-origin:90px 126px;animation:lift-arms .9s ease-out both}
+.award-lift-scene .lift-body{fill:#d8e5dc;stroke:#7f9c89;stroke-width:2}
+@keyframes lift-prize{0%{transform:translateY(58px) scale(.55) rotate(-18deg);opacity:0}65%{transform:translateY(-8px) scale(1.12) rotate(5deg);opacity:1}100%{transform:translateY(0) scale(1) rotate(0);opacity:1}}
+@keyframes lift-arms{0%{transform:translateY(22px) rotate(-8deg)}100%{transform:translateY(0) rotate(0)}}
+
+</style>
+</head>
+<body>
+<div id="wm">MR.CRAQUE</div>
+<div id="app"></div>
+<div id="modal"></div>
+
+<script>
+/* ====== Dados ====== */
+const ATTR_LABEL={vel:'Velocidade',fin:'Finalização',pas:'Passe',dri:'Drible',def:'Defesa',fis:'Físico',ref:'Reflexos',pst:'Posicionamento',aer:'Jogo aéreo'};
+const ATTRS_BY_POS={
+  Atacante:['fin','vel','dri','fis','pas','def'],
+  Meia:['pas','dri','fin','vel','fis','def'],
+  Defensor:['def','fis','vel','pas','dri','fin'],
+  Goleiro:['ref','pst','def','aer','pas','fis']
+};
+const MAIN={Atacante:['fin','vel','dri','fis'],Meia:['pas','dri','vel','fis'],Defensor:['def','fis','vel','pas'],Goleiro:['ref','pst','def','aer']};
+const PRIO={Atacante:['fin','vel','dri'],Meia:['pas','dri','fin'],Defensor:['def','fis','pas'],Goleiro:['ref','pst','aer','def']};
+const WG={Goleiro:0,Defensor:.12,Meia:.6,Atacante:1.5};
+const WA={Goleiro:.1,Defensor:.45,Meia:1.3,Atacante:.8};
+const WD={Goleiro:0,Defensor:.5,Meia:1.2,Atacante:1.4};
+const ROLE_ARCHETYPES={
+  Defensor:{'XERIFE':{desc:'Zagueiro dominante nos duelos e na marcação.',attrs:['def','fis']},'MÁQUINA':{desc:'Defensor intenso, forte e veloz para cobrir espaços.',attrs:['fis','vel']},'CALMO':{desc:'Zagueiro sereno, bem posicionado e seguro na saída.',attrs:['pst','pas']},'PASSADOR':{desc:'Defensor que inicia jogadas com passes precisos.',attrs:['pas','pst']},'MATADOR':{desc:'Zagueiro perigoso nas bolas paradas e finalizações.',attrs:['fin','aer']}},
+  Goleiro:{'MALUCO':{desc:'Goleiro ousado, rápido para sair do gol.',attrs:['ref','aer']},'JOGO COM OS PÉS':{desc:'Goleiro que participa da construção com os pés.',attrs:['pas','pst']},'ELÁSTICO':{desc:'Goleiro ágil, especialista em reflexos e impulsão.',attrs:['ref','fis']}},
+  Meia:{'KROOS':{desc:'Meio-campista organizador, passe e visão de jogo.',attrs:['pas','pst']},'PITBULL':{desc:'Meia combativo, intenso na marcação e nos duelos.',attrs:['fis','def']},'RETRANQUEIRO':{desc:'Volante de proteção, leitura defensiva e posicionamento.',attrs:['def','pst']},'DOMINADOR':{desc:'Meia que controla o ritmo com passe e condução.',attrs:['pas','dri']},'PARA FRENTE':{desc:'Meia vertical que acelera e chega para finalizar.',attrs:['vel','fin']}},
+  Atacante:{'FUZILEIRO':{desc:'Atacante finalizador, busca o gol e chuta bastante.',attrs:['fin','pst']},'MÁQUINA':{desc:'Atacante intenso, veloz e incansável.',attrs:['vel','fis']},'MÁGICO':{desc:'Atacante criativo, habilidoso e imprevisível.',attrs:['dri','pas']},'CORTA PRA DENTRO':{desc:'Ponta que conduz para dentro e finaliza.',attrs:['dri','fin']},'MÍDIA':{desc:'Atacante de destaque, técnico e decisivo nos momentos grandes.',attrs:['fin','dri']}}
+};
+const POS=['Goleiro','Defensor','Meia','Atacante'];
+const SQUAD={Goleiro:3,Defensor:6,Meia:6,Atacante:4};
+const MAX_SEASONS=999,LEAGUE_ROUNDS=38,CONT_DAYS=8,ROUNDS=38,RETIRE_AGE=40,TOTAL_BLOCKS=6;
+const KO_LABELS=['Playoff','Oitavas de final','Quartas de final','Semifinal','Final'];
+const BR_KO_LABELS=['Oitavas de final','Quartas de final','Semifinal','Final'];
+const FIRST=['Lucas','Mateus','Gabriel','Rafael','João','Thiago','Diego','Matheus','Enzo','Hugo','Marco','Luca','Théo','Adrien','Kevin','Mikel','Pedro','Tomás','Andrei','Jonas','Kai','Felix','Ivan','Sami','Youssef','Rui','Bruno','Nuno','Dani','Álvaro','Raúl','Leon','Karim','Oscar','Remi'];
+const LAST=['Silva','Costa','Almeida','Ferreira','Santos','Rocha','Duarte','Moreira','Ramos','Lima','Mendes','Vidal','Rossi','Bianchi','Ferraro','Weber','Brandt','Schulz','Keller','Hartmann','Dupont','Martin','Laurent','Moreau','Kovač','Novak','Haddad','Okafor','Mensah','Torres','Navarro','Serrano','Vieira','Pereira','Nunes'];
+const EURO_LEAGUE_DEFS=[
+  {name:'Premier League',country:'Inglaterra',base:74,teams:['Royal Northbridge','Ashford Town','Wessex United','Thornbury FC','Harrow City','Eastgate Rovers','Blackmoor Athletic','Lancaster Park','Redcliff Albion','Oakmere Rangers','Stonebridge FC','Kingsport Town','Ravenshall United','Westmarsh City','Clydemoor FC','Brightwell Athletic','Holmfirth Wanderers','Silverdale FC','Northgate United','Ironbridge Rovers']},
+  {name:'La Liga',country:'Espanha',base:72,teams:['Real Costa Azul','Atlético Sierra','Deportivo Valdemar','Real Alcázar','Sporting Levante','Real Mirador','Club Montemar','Athletic Vega','Real Olivar','Club Sierra Blanca','Real Tramontana','Deportivo Almendra','Sporting Brisa','Club Santa Lucía','Real Ribera','Deportivo Fortuna','Real Cumbre','Club Naranjal','Real Puerto Ibérico','Club Girasol']},
+  {name:'Serie A',country:'Itália',base:70,teams:['AC Vesúvio','Associazione Mare','AC Milano Nord','Unione Palermo Oro','Sporting Firenze','AS Veneto Verde','Calcio Alpina','Roma Sud','AS Lagunare','Unione Bergamo Alta','Calcio Sorrento','AC Toscana Nova','US Ravenna Sole','AS Lucca Dorata','Calcio Trento','US Pescara Blu','AS Modena Rossa','Calcio Padova Nord','AC Cagliari Sole','US Palazzo Azzurro']},
+  {name:'Bundesliga',country:'Alemanha',base:70,teams:['FC Rheinstadt','Nordberg 09','SV Donaubrücke','VfB Elbtal','FC Schwarzwald','SC Hannover Nord','1. FC Bergstadt','FC Alpenhof','FC Weserburg','SV Sachsenbrunn','Eintracht Mainau','FC Harzgipfel','VfL Ostseeküste','SC Rhein-Ruhr','FC Böhmerwald','SV Kaiserwinkel','FC Moselbrücke','TSV Bergisch Land','FC Isarstadt','SV Nordlicht']},
+  {name:'Ligue 1',country:'França',base:66,teams:['FC Lyon Soleil','AS Provence','Stade Bordeaux Vin','RC Lille Nord','OGC Côte Azur','FC Toulon Mar','AS Alsácia','Montpellier Garrigue','FC Loire Fleuve','AS Champagne','Stade Normandie','RC Bretagne','FC Savoie Alpes','AS Occitan','Stade Lorraine','FC Pyrénées','Stade Vendée','AS Aquitaine Verde','FC Gascogne','RC Picardie']},
+  {name:'Primeira Liga',country:'Portugal',base:60,teams:['Tejo Lisboa FC','Académica Douro','Vitória Algarve','SC Minho','FC Serra da Estrela','CD Açores','Boavista Atlântico','União Coimbra','SC Alentejo','FC Madeira Sol','CD Ribatejo','Académico Beira','FC Setúbal Mar','CD Leiria Azul','Vitória Fronteira','SC Trás-os-Montes','CD Penafiel Rio','FC Santo Porto','SC Barcelos Verde','CD Tomar Templo']}
+  ,{name:'Eredivisie',country:'Países Baixos',base:65,teams:['Amsterdam Noord','Rotterdam Maas','Utrecht FC','Eindhoven Rood','Den Haag United','Twente Oranje','Groningen Groen','Alkmaar Athletic','Arnhem Vitesse','Nijmegen NEC','Heerenveen SC','Zwolle FC','Breda NAC','Tilburg Willem','Sittard Fortuna','Deventer Go Ahead','Almere City','Volendam FC','Heracles Almelo','Sparta Rijnmond']},
+  {name:'Belgian Pro League',country:'Bélgica',base:64,teams:['Bruxelas Royal','Antuérpia FC','Bruges Azul','Genk Mineiros','Gent Gante','Anderlecht Roxo','Standard Liège','Charleroi Sporting','Mechelen KV','Leuven OH','Kortrijk FC','Westerlo Kempen','Cercle Brugge','Sint-Truiden','Eupen AS','Waregem Zulte','Beerschot VA','Lokeren FC','Mons Athletic','Namur United']},
+  {name:'Liga Argentina',country:'Argentina',base:68,teams:['Buenos Aires Athletic','Rosario Central Norte','Córdoba Unido','La Plata Estudiantes','Mendoza Andina','Avellaneda Racing','Santa Fe Colón','Tucumán Atlético','Lanús Granate','Mar del Plata','San Lorenzo Sur','River Plateado','Boca del Puerto','Vélez Oeste','Huracán Porteño','Newells del Paraná','Godoy Cruz','Belgrano Córdoba','Argentinos del Sol','Tigre Victoria']},
+  {name:'Liga MX',country:'México',base:67,teams:['Ciudad de México Águilas','Guadalajara Rojiblanco','Monterrey Norte','Tigres del Golfo','Puebla Franja','Toluca Rojo','León Esmeralda','Pachuca Mineros','Santos Laguna','Tijuana Frontera','Querétaro Gallos','Atlas Rojinegro','Necaxa Rayos','Mazatlán FC','Juárez Bravos','San Luis Atlético','Morelia Canarios','Veracruz Puerto','Oaxaca Unido','Cancún Caribe']},
+  {name:'Major League Soccer',country:'Estados Unidos',base:66,teams:['New York Empire','Los Angeles Stars','Miami Coast','Seattle Emeralds','Chicago Fireline','Boston Harbor','Dallas Rangers','Houston Dynamo','Atlanta United','Portland Pines','San Diego Wave','Austin Verde','Orlando City','Philadelphia Union','Denver Summit','Nashville Sound','Charlotte Crown','Columbus Crew','Toronto North','Vancouver Peaks']} 
+
+];
+const BRA_LEAGUE_DEFS=[
+  {name:'Brasileirão Série A',country:'Brasil',base:73,states:['RJ','SP','SP','SP','SP','RS','RS','MG','MG','RJ','RJ','RJ','BA','CE','CE','PE','BA','SP','PR','GO'],teams:['Flamengo','Palmeiras','Corinthians','São Paulo','Santos','Grêmio','Internacional','Atlético-MG','Cruzeiro','Botafogo','Fluminense','Vasco','Bahia','Fortaleza','Ceará','Sport','Vitória','Red Bull Bragantino','Athletico Paranaense','Goiás']},
+  {name:'Brasileirão Série B',country:'Brasil',base:64,states:['MG','PR','SC','SC','SC','SP','SP','MT','SP','SP','GO','GO','PR','PR','AL','AL','PE','PE','PA','PA'],teams:['América-MG','Coritiba','Avaí','Chapecoense','Criciúma','Novorizontino','Mirassol','Cuiabá','Ponte Preta','Guarani','Vila Nova','Atlético-GO','Operário-PR','Londrina','CRB','CSA','Náutico','Santa Cruz','Paysandu','Remo']},
+  {name:'Brasileirão Série C',country:'Brasil',base:57,states:['SC','SC','RS','RS','RS','RS','SP','SP','SP','SP','RJ','RJ','RJ','MG','RN','RN','SE','MA','CE','AM'],teams:['Figueirense','Joinville','Ypiranga-RS','São José-RS','Caxias','Brasil de Pelotas','Ferroviária','Botafogo-SP','São Bernardo','Ituano','Volta Redonda','Bangu','Portuguesa-RJ','Tombense','ABC','América-RN','Confiança','Sampaio Corrêa','Ferroviário-CE','Manaus']},
+  {name:'Brasileirão Série D',country:'Brasil',base:50,states:['DF','DF','GO','GO','MT','MT','RO','AM','AP','RR','AL','BA','PE','PI','TO','SP','SP','PR','PR','SC'],teams:['Brasiliense','Gama','Anápolis','Aparecidense','Mixto','Luverdense','Porto Velho','Manaus FC','Trem','São Raimundo-RR','ASA','Juazeirense','Retrô','Altos','Tocantinópolis','Inter de Limeira','Marília','Cianorte','Azuriz','Hercílio Luz']}
+];
+let LEAGUE_DEFS=EURO_LEAGUE_DEFS;
+const NATIONS=['Brasil','Inglaterra','Espanha','Itália','Alemanha','França','Portugal','Argentina','Uruguai','Colômbia','Chile','Paraguai','Equador','México','Estados Unidos','Países Baixos','Bélgica','Croácia','Japão','Coreia do Sul','Nigéria','Senegal','Marrocos','Costa do Marfim','Gana','Suécia','Noruega','Dinamarca','Suíça','Áustria','Turquia','Austrália'];
+const NAT_QUOTA={Goleiro:2,Defensor:5,Meia:5,Atacante:3};
+const PERS={
+  'Líder':'Puxa o grupo e costuma ganhar a braçadeira cedo.',
+  'Ambicioso':'Quer clubes maiores e negocia o salário com firmeza.',
+  'Humilde':'Aceita projetos mais modestos e negocia pouco.',
+  'Trabalhador':'Evolui com constância, mesmo sem grandes números.',
+  'Talentoso':'Tem muito potencial, mas precisa de regularidade.',
+  'Temperamental':'Recebe mais cartões e sente mais as derrotas.',
+  'Inconstante':'Tem jogos muito altos e outros muito baixos.'
+};
+const PERS_LIST=Object.keys(PERS);
+const NEGO_CHANCE={'Ambicioso':.6,'Líder':.5,'Trabalhador':.5,'Talentoso':.5,'Inconstante':.45,'Temperamental':.4,'Humilde':.3};
+const SEASON_KEYS=['j','g','a','dr','cc','min','st','sb','y','r','inj','fk','pen','motm','rt','rn','nj','ng','na','sv','cs','conceded','capt'];
+
+/* ====== Utilidades ====== */
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[rnd(0,arr.length-1)];
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random();}while(p>L);return k-1;}
+function schedule(n){
+  const t=[...Array(n).keys()],first=[];
+  for(let r=0;r<n-1;r++){
+    const ps=[];
+    for(let i=0;i<n/2;i++)ps.push([t[i],t[n-1-i]]);
+    first.push(ps);
+    t.splice(1,0,t.pop());
+  }
+  return [...first,...first.map(ps=>ps.map(([a,b])=>[b,a]))];
+}
+function circleRounds(ids,days){
+  const t=[...ids],n=t.length,out=[];
+  for(let r=0;r<days;r++){
+    const ps=[];
+    for(let i=0;i<n/2;i++)ps.push([t[i],t[n-1-i]]);
+    out.push(ps);
+    t.splice(1,0,t.pop());
+  }
+  return out;
+}
+function weightedPick(arr,wf){
+  const w=arr.map(wf);const tot=w.reduce((x,y)=>x+y,0);
+  if(tot<=0)return null;
+  let r=Math.random()*tot;
+  for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i];}
+  return arr[arr.length-1];
+}
+function ovrFrom(attr,pos){const m=MAIN[pos];return Math.round(m.reduce((s,k)=>s+attr[k],0)/m.length);}
+function emptySeason(){const o={};SEASON_KEYS.forEach(k=>{o[k]=0;});return o;}
+function emptyCareer(){const o=emptySeason();o.awards=[];o.titles=0;return o;}
+function potTier(pot){return pot>=90?'Futuro Bola de Ouro':pot>=85?'Será um craque':'Será um bom jogador';}
+function phaseOf(age){return age<=20?'Jovem promessa':age<=23?'Desenvolvimento':age<=28?'Auge':age<=31?'Veterano':age<=35?'Final de carreira':'Aposentado';}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function lsSet(k,v){try{const raw=JSON.stringify(v);localStorage.setItem(k,raw);return true;}catch(e){console.error('Falha ao salvar',e);return false;}}
+function esc(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+const VALUE_TABLE=[[50,.2],[55,.4],[60,.8],[65,1.5],[68,3],[71,4.5],[75,12],[78,25],[80,40],[83,55],[85,62],[87,85],[89,110],[90,140],[91,165],[92,190],[93,215],[95,260]];
+function baseValue(o){
+  const A=VALUE_TABLE;
+  if(o<=A[0][0])return A[0][1];
+  for(let i=1;i<A.length;i++){
+    if(o<=A[i][0]){const [x0,y0]=A[i-1],[x1,y1]=A[i];return y0+(y1-y0)*(o-x0)/(x1-x0);}
+  }
+  return A[A.length-1][1];
+}
+function valueOf(q,teams){
+  const o=ovrFrom(q.attr,q.pos);
+  let v=baseValue(o);
+  if(q.age<=25){
+    const gap=Math.max(0,q.pot-o);
+    v*=1+Math.min(.8,gap*.03);
+    if(q.pot>=90)v*=1.2;else if(q.pot>=85)v*=1.1;
+  }
+  v*=q.age<=28?1:q.age<=31?.9:q.age<=34?.7:.45;
+  v*=clamp(1+((q.lastRt??6.5)-6.5)*.1,.8,1.3);
+  v*=clamp((teams||S.teams)[q.team].rating/74,.8,1.15);
+  return Math.round(v*10)/10;
+}
+function salaryOf(q,teams){return Math.max(.1,Math.round(valueOf(q,teams)*.08*10)/10);}
+// Contrato de entrada: promessa jovem começa com salário modesto, não com salário de estrela.
+// Valores internos em milhões de euros/ano; no Brasil a interface converte para reais.
+function entrySalaryOf(q,teams){
+  const club=(teams||S.teams)[q.team];
+  const o=ovrFrom(q.attr,q.pos);
+  const base=.0045+Math.max(0,o-48)*.0011;
+  const clubFactor=clamp((club?.rating||60)/75,.72,1.08);
+  return Math.round(clamp(base*clubFactor,.0035,.018)*1000)/1000;
+}
+function improveCareerSalary(q,performance,beforeOverall){
+  if(!q||q.id!==S.meId||!q.contract)return 0;
+  const gain=Math.max(0,ovrFrom(q.attr,q.pos)-(beforeOverall||ovrFrom(q.attr,q.pos)));
+  const played=Math.min(1,(q.s?.j||0)/18);
+  const rate=clamp(.025+clamp(performance,0,1)*.12+played*.035+gain*.018+(S.coach.trust-50)*.00035,.02,.22);
+  const old=q.contract.salary||entrySalaryOf(q);
+  const next=Math.round(old*(1+rate)*1000)/1000;
+  q.contract.salary=next;
+  q.contract.lastRaise={season:S.season,percent:Math.round(rate*100),before:old,after:next};
+  if(next>old)S.news.unshift({season:S.season,text:`Seu salário subiu ${Math.round(rate*100)}% após a temporada. Novo contrato: ${annualSalaryText(next)}.`});
+  return next-old;
+}
+function perfScore(q){
+  const s=q.s,j=Math.max(s.j,1);
+  const part=Math.min(1,s.j/14);
+  const prod=Math.min(1,(s.g*1.2+s.a*.8+s.dr*.06)/j/1.1);
+  const cons=s.j?s.cc/s.j:0;
+  let v;
+  if(q.pos==='Atacante')v=prod*.8+part*.2;
+  else if(q.pos==='Meia')v=prod*.5+cons*.25+part*.25;
+  else if(q.pos==='Defensor')v=cons*.6+prod*.1+part*.3;
+  else v=cons*.8+part*.2;
+  if(s.rn)v=v*.8+clamp((s.rt/s.rn-5)/4,0,1)*.2;
+  if(q.pers==='Trabalhador')v+=.03;
+  return clamp(v,0,1);
+}
+
+/* ====== Estado ====== */
+function newState(){
+  return{version:3.3,tab:'temporada',mode:'eu',selLeague:0,players:{},teams:[],pid:0,meId:null,season:1,round:0,contDay:0,contSchedule:[],cupSchedule:[],stateCupSchedule:[],paidPeriods:[],payments:[],lastPayment:null,salaryHistory:[],coach:{name:'Treinador',trust:55,style:'Equilibrado'},tactics:'Equilibrado',training:'Equilibrado',trainingUsed:0,trainingAttrs:[],mental:50,pressSeason:0,pressChoices:[],decisionSeason:0,decisionNext:'upgrade',extraEarnings:0,money:0,decisionHistory:[],eventSeason:0,currentEvent:null,eventHistory:[],academy:[],youthPromoted:[],rivalries:[],domesticCups:[],fanSupport:55,saveWarning:'',
+    leagueIdx:[],leagueFx:[],cont:null,stage:'play',log:[],titles:[],report:null,offers:[],offersNote:'',confirmRetire:false,
+    blocks:[],blockStart:0,blockBase:emptySeason(),blockMatches:[],lastBlock:null,autoSim:false,
+    transfers:[],marketNews:[],natSquads:{},natQual:[],natWinners:[],natTitles:[],natLog:[],
+    champs:[],contChamps:[],cupChamps:[],news:[],topScorers:[],risers:[],lastAwards:[],celebrationData:[],finalMotm:null,copaBest:null,rivalry:null};
+}
+let S=newState();
+let D={name:'',mode:'eu',pos:'Atacante',roles:[],li:0,nat:'Brasil',age:17,foot:'Direito'};
+let view='menu';
+let menuNote='';
+const me=()=>S.players[S.meId];
+const ovr=()=>ovrFrom(me().attr,me().pos);
+
+/* ====== Mundo ====== */
+function drawOvr(rating){
+  const z=(Math.random()+Math.random()+Math.random()-1.5)*2;
+  let t=60+(rating-60)*.5+z*4;
+  const u=Math.random();
+  if(u<.015)t+=rnd(18,28);
+  else if(u<.12)t+=rnd(8,16);
+  return clamp(Math.round(t),45,96);
+}
+function genPlayer(pos,rating,team,age){
+  const id=S.pid++;
+  const T=drawOvr(rating);
+  const attr={};
+  Object.keys(ATTR_LABEL).forEach(k=>{attr[k]=clamp(T+(MAIN[pos].includes(k)?rnd(-4,4):-rnd(4,12)),30,99);});
+  const a=age??rnd(18,33);
+  const o=ovrFrom(attr,pos);
+  const gap=a<=21?rnd(10,26):a<=25?rnd(3,14):rnd(0,5);
+  const p={id,name:`${pick(FIRST)} ${pick(LAST)}`,pos,attr,age:a,team,nat:pick(NATIONS),pers:pick(PERS_LIST),
+    pot:clamp(o+gap,o,97),peak:o,mental:50,contract:{years:rnd(1,4),salary:0,bonus:0},inj:0,sus:0,yAcc:0,loan:null,keep:false,lastRt:6,form:50,fitness:85,morale:60,trainingFocus:'Equilibrado',shirt:rnd(1,99),captain:false,appearances:0,cleanSheets:0,saves:0,goalsConceded:0,agent:'Agente independente',
+    ovrStart:o,ovrNow:o,s:emptySeason(),c:emptyCareer()};
+  S.players[id]=p;
+  p.contract.salary=salaryOf(p);
+  return id;
+}
+function buildWorld(){
+  S.teams=[];S.players={};S.pid=0;
+  LEAGUE_DEFS.forEach((L,li)=>L.teams.forEach((name,ti)=>{
+    const rating=L.base+((ti*5)%9);
+    S.teams.push({name,li,rating,squad:[],P:0,W:0,D:0,Lo:0,GF:0,GA:0,lastPos:null,state:LEAGUE_DEFS===BRA_LEAGUE_DEFS?(L.states?.[ti]||'SP'):null});
+    const idx=S.teams.length-1;
+    POS.forEach(pos=>{for(let k=0;k<SQUAD[pos];k++)S.teams[idx].squad.push(genPlayer(pos,rating,idx));});
+  }));
+}
+function startSeason(){
+  S.previousRankings=LEAGUE_DEFS.map((_,li)=>S.teams.map((t,i)=>i).filter(i=>S.teams[i].li===li).sort((a,b)=>cmpT(S.teams[a],S.teams[b])||(S.teams[b].rating-S.teams[a].rating)));
+  S.teams.forEach(t=>{
+    const L=LEAGUE_DEFS[t.li];
+    t.rating=clamp(t.rating+rnd(-2,2),L.base-4,L.base+12);
+    t.P=0;t.W=0;t.D=0;t.Lo=0;t.GF=0;t.GA=0;
+  });
+  Object.values(S.players).forEach(p=>{
+    p.s=emptySeason();
+    p.sv=p.sv??0;
+    p.ovrStart=ovrFrom(p.attr,p.pos);
+    p.ovrNow=p.ovrStart;
+    p.peak=Math.max(p.peak||0,p.ovrStart);
+  });
+  S.leagueIdx=LEAGUE_DEFS.map((_,li)=>S.teams.map((t,i)=>i).filter(i=>S.teams[i].li===li));
+  S.leagueFx=LEAGUE_DEFS.map((_,li)=>schedule(S.leagueIdx[li].length).map(rd=>rd.map(([a,b])=>[S.leagueIdx[li][a],S.leagueIdx[li][b]])));
+  S.rivalry=LEAGUE_DEFS.map((L,li)=>{const ids=S.leagueIdx[li].slice().sort((a,b)=>S.teams[b].rating-S.teams[a].rating);return{a:ids[0],b:ids[1],name:`Derby ${L.country}`};});
+  S.round=0;S.contDay=0;S.cont=null;S.stage='play';S.decisionNext='play';S.confirmRetire=false;S.trainingUsed=0;S.trainingAttrs=[];S.pressSeason=0;S.currentEvent=null;
+  S.blocks=[];S.blockStart=0;S.blockBase=emptySeason();S.blockMatches=[];S.lastBlock=null;S.objective=makePeriodObjective();S.objectiveResult='';S.autoSim=false;
+  S.paidPeriods=[];S.payments=[];S.lastPayment=null;S.clubWorldCup=null;
+  S.contSchedule=(LEAGUE_DEFS===BRA_LEAGUE_DEFS?[1,5,9,13,17,21,25,29,32,35]:[1,4,7,10,13,16,19,22,25,28,31,34,37]);
+  S.cupSchedule=(LEAGUE_DEFS===BRA_LEAGUE_DEFS?[3,8,14,20,26,32,36]:[4,10,16,22,28]);
+  S.stateCupSchedule=LEAGUE_DEFS===BRA_LEAGUE_DEFS?[2,11,20,29,35]:[];
+  if(LEAGUE_DEFS===BRA_LEAGUE_DEFS)setupBrazilCups();
+  else S.domesticCup=LEAGUE_DEFS.map((L,li)=>({name:`${L.name} · Copa Nacional`,pool:shuffle(S.teams.map((t,i)=>i).filter(i=>S.teams[i].li===li)),round:0,champion:null,done:false}));
+  setupContinental();
+}
+function cmpT(a,b){return (b.P-a.P)||((b.GF-b.GA)-(a.GF-a.GA))||(b.GF-a.GF);}
+function sortedIdx(li){return S.leagueIdx[li].slice().sort((x,y)=>cmpT(S.teams[x],S.teams[y]));}
+
+/* ====== Partidas ====== */
+function effRating(t){
+  let r=S.teams[t].rating;
+  if(t===me().team){r+=(ovr()-62)*.25;if(me().captain)r+=.8;r+=(me().morale-60)*.035;r+=(me().fitness-75)*.025;if(S.tactics==='Ofensivo')r+=1.3;if(S.tactics==='Defensivo')r-=.2;if(S.coach&&S.coach.trust<30)r-=1.2;}
+  return r;
+}
+function applyStats(t,gf,ga){
+  const squad=S.teams[t].squad.map(id=>S.players[id]).filter(Boolean);
+  const eligible=squad.filter(p=>p.inj<=0&&p.sus<=0&&p.seasonBan!==S.season);
+  const need={Goleiro:1,Defensor:4,Meia:3,Atacante:3};
+  const starters=[];
+  Object.entries(need).forEach(([pos,n])=>eligible.filter(p=>p.pos===pos).sort((a,b)=>(b.attr[MAIN[pos][0]]*.40+b.fitness*.20+b.morale*.12+(b.form??50)*.13+(b.mental??50)*.05+ovrFrom(b.attr,pos)*.10)-(a.attr[MAIN[pos][0]]*.40+a.fitness*.20+a.morale*.12+(a.form??50)*.13+(a.mental??50)*.05+ovrFrom(a.attr,pos)*.10)).slice(0,n).forEach(p=>starters.push(p)));
+  const bench=eligible.filter(p=>!starters.includes(p)).sort((a,b)=>ovrFrom(b.attr,b.pos)-ovrFrom(a.attr,a.pos)).slice(0,5);
+  const pl=[...starters,...bench.filter(()=>Math.random()<.72)];
+  const res=gf>ga?.3:gf<ga?-.3:0;
+  const mm=new Map();
+  const out={played:false,g:0,a:0,dr:0,rt:null,min:0,st:false,y:0,r:0,inj:false,best:null};
+  pl.forEach(p=>{
+    const st=starters.includes(p);
+    const fatigue=clamp((p.fitness??85)/100,.45,1);
+    const r={st,min:st?rnd(65,90):rnd(8,30),g:0,a:0,dr:poisson(WD[p.pos]*p.attr.dri/100*1.6*fatigue),fk:0,pen:0,y:0,r:0,inj:false,rt:6,sv:0,cs:0,conceded:0};
+    mm.set(p.id,r);
+    const s=p.s;
+    s.j++;p.appearances=(p.appearances||0)+1;s.min+=r.min;p.fitness=clamp((p.fitness??85)-(st?rnd(8,15):rnd(3,7))+rnd(1,4),20,100);
+    if(st)s.st++;else s.sb++;
+    if(ga===0){s.cc++;r.cs=1;p.cleanSheets=(p.cleanSheets||0)+1;}
+    r.conceded=ga;p.goalsConceded=(p.goalsConceded||0)+ga;
+    s.dr+=r.dr;
+    if(p.id===S.meId)out.played=true;
+    const temp=p.pers==='Temperamental';
+    if(Math.random()<(temp?.06:.035)){r.y=1;s.y++;p.yAcc=(p.yAcc||0)+1;if(p.yAcc>=5){p.sus=1;p.yAcc=0;}}
+    if(Math.random()<(temp?.008:.004)){r.r=1;s.r++;p.sus=Math.max(p.sus||0,rnd(1,3));}
+    if(Math.random()<(.002+(100-(p.fitness??85))*.00012)){r.inj=true;s.inj++;p.inj=Math.random()<.08?rnd(8,14):rnd(1,5);p.morale=clamp(p.morale-3,0,100);}
+  });
+  for(let i=0;i<gf&&pl.length;i++){
+    const pen=Math.random()<.08;
+    const sc=weightedPick(pl,p=>WG[p.pos]*p.attr.fin/100*(pen?1.4:1));
+    if(!sc)continue;
+    const r=mm.get(sc.id);
+    r.g++;sc.s.g++;
+    if(pen){r.pen++;sc.s.pen++;}
+    else if(Math.random()<.12){r.fk++;sc.s.fk++;}
+    if(Math.random()<.75){
+      const as=weightedPick(pl.filter(p=>p!==sc),p=>WA[p.pos]*p.attr.pas/100);
+      if(as){mm.get(as.id).a++;as.s.a++;}
+    }
+  }
+  pl.forEach(p=>{
+    const r=mm.get(p.id);
+    if(p.pos==='Goleiro'){r.sv=Math.max(0,poisson(clamp(2.2+((p.attr.ref+p.attr.pst)/2-65)/12,0.5,5))-Math.floor(ga/2));p.s.sv+=r.sv;}
+    p.s.conceded+=ga;if(ga===0&&p.pos==='Goleiro')p.s.cs++;
+    const def=p.pos==='Defensor'||p.pos==='Goleiro';
+    let rt=6+r.g*.9+r.a*.5+r.dr*.08+(p.pos==='Goleiro'?r.sv*.18:0)+res+(def&&ga===0?.2:def&&ga>=3?-.3:0)-r.y*.2-r.r*.8;
+    rt+=(Math.random()-.5)*(p.pers==='Inconstante'?1.2:.4);
+    r.rt=clamp(rt,4,10);
+    p.s.rt+=r.rt;p.s.rn++;p.form=clamp((p.form??50)*.72+(r.rt*10)*.28,0,100);
+    if(!out.best||r.rt>out.best.rt)out.best={id:p.id,rt:r.rt};
+    if(p.id===S.meId){
+      out.g=r.g;out.a=r.a;out.dr=r.dr;out.rt=Math.round(r.rt*10)/10;out.min=r.min;out.sv=r.sv;
+      out.st=r.st;out.y=r.y;out.r=r.r;out.inj=r.inj;
+    }
+  });
+  return out;
+}
+function playMatch(h,a,league,tag){
+  const th=S.teams[h],ta=S.teams[a];
+  const derby=league&&(S.rivalry||[]).some(d=>(d.a===h&&d.b===a)||(d.a===a&&d.b===h));
+  const rh=effRating(h)+(derby?.9:0),ra=effRating(a)+(derby?.9:0);
+  if(derby&&((h===me().team)||(a===me().team)))S.news.unshift({season:S.season,text:`Clima de clássico: ${th.name} x ${ta.name}.`});
+  const gh=poisson(clamp(1.35+(rh-ra+3)/25,.2,3.2));
+  const ga=poisson(clamp(1.35-(rh-ra+3)/25,.2,3.2));
+  const mh=applyStats(h,gh,ga),ma=applyStats(a,ga,gh);
+  const best=[mh.best,ma.best].filter(Boolean).sort((x,y)=>y.rt-x.rt)[0];
+  if(best)S.players[best.id].s.motm++;
+  if(league){
+    th.GF+=gh;th.GA+=ga;ta.GF+=ga;ta.GA+=gh;
+    if(gh>ga){th.P+=3;th.W++;ta.Lo++;}
+    else if(gh<ga){ta.P+=3;ta.W++;th.Lo++;}
+    else{th.P++;ta.P++;th.D++;ta.D++;}
+  }
+  const mt=me().team;
+  if(h===mt||a===mt){
+    const mineTeam=h===mt?th:ta,opponent=h===mt?ta:th;
+    me().morale=clamp(me().morale+(gh===ga?1:(h===mt?gh>ga:ga>gh)?3:-3),0,100);
+    S.fanSupport=clamp((S.fanSupport??55)+(gh===ga?0:(h===mt?gh>ga:ga>gh)?2:-2),0,100);
+    S.coach.trust=clamp(S.coach.trust+(gh===ga?0:(h===mt?gh>ga:ga>gh)?1:-2),0,100);
+    const m=h===mt?mh:ma;
+    if(m.played)me().mental=clamp((me().mental??50)+.15,0,100);
+    const myG=h===mt?gh:ga,oppG=h===mt?ga:gh;
+    const res=myG>oppG?'V':myG<oppG?'D':'E';
+    const ev=[];
+    if(!m.played)ev.push('você ficou de fora');
+    else{
+      if(m.g)ev.push(`${m.g} gol${m.g>1?'s':''}`);
+      if(m.a)ev.push(`${m.a} assist${m.a>1?'ências':'ência'}`);
+      if(m.y)ev.push('cartão amarelo');
+      if(m.r)ev.push('cartão vermelho');
+      if(m.inj)ev.push('lesão');
+    }
+    S.log.unshift(`${tag}: ${th.name} ${gh} x ${ga} ${ta.name}${ev.length?` · você: ${ev.join(', ')}`:''}`);
+    S.log=S.log.slice(0,14);
+    S.blockMatches.push({tag,text:`${th.name} ${gh} x ${ga} ${ta.name}`,played:m.played,g:m.g,a:m.a,dr:m.dr,
+      rating:m.played?m.rt:null,res,y:m.y,r:m.r,inj:m.inj,mvp:!!best&&best.id===S.meId});
+  }
+  const w=gh!==ga?(gh>ga?h:a):(Math.random()<.5?h:a);
+  return{w,gh,ga,best:best?best.id:null};
+}
+function playTwoLegTie(h,a,tag){
+  const ida=playMatch(h,a,false,`${tag} · ida`);
+  const volta=playMatch(a,h,false,`${tag} · volta`);
+  const aggH=ida.gh+volta.ga,aggA=ida.ga+volta.gh;
+  const w=aggH===aggA?(Math.random()<.5?h:a):(aggH>aggA?h:a);
+  if(aggH===aggA)S.news.unshift({season:S.season,text:`${tag}: confronto decidido nos pênaltis.`});
+  const bests=[ida.best,volta.best].filter(Boolean).sort((x,y)=>(S.players[y.id]?.s.rt||0)-(S.players[x.id]?.s.rt||0));
+  return{w,gh:aggH,ga:aggA,best:bests[0]?.id??null};
+}
+function tickRecovery(){
+  Object.values(S.players).forEach(p=>{
+    if(p.inj>0)p.inj--;
+    if(p.sus>0)p.sus--;
+    p.fitness=clamp((p.fitness??80)+rnd(2,5),20,100);p.form=clamp((p.form??50)+((p.form??50)<50?1:-.5),0,100);
+  });
+}
+
+/* ====== Europa: fase de liga e mata-mata ====== */
+function setupContinental(){
+  if(LEAGUE_DEFS===BRA_LEAGUE_DEFS){
+    const qualified=[];
+    LEAGUE_DEFS.slice(0,4).forEach((_,li)=>qualified.push(...(S.previousRankings?.[li]||sortedIdx(li)).slice(0,8)));
+    const remaining=[];
+    LEAGUE_DEFS.slice(0,4).forEach((_,li)=>remaining.push(...(S.previousRankings?.[li]||sortedIdx(li)).slice(8,16)));
+    const makeGroups=(name,teams)=>{
+      const ids=shuffle(teams).slice(0,32),groups=[];
+      for(let i=0;i<8;i++)groups.push(ids.slice(i*4,i*4+4));
+      const fx=Array.from({length:6},()=>[]);
+      groups.forEach((g,gi)=>schedule(4).forEach((rd,ri)=>rd.forEach(([a,b])=>fx[ri].push([g[a],g[b]]))));
+      const tab={};ids.forEach(t=>tab[t]={P:0,W:0,D:0,Lo:0,GF:0,GA:0});
+      return{name,teams:ids,leagueDays:6,fx,tab,lost:{},champion:null,top:[],po:[],ko:[],groups,grouped:true};
+    };
+    S.cont=[makeGroups('CONMEBOL Libertadores',qualified),makeGroups('Copa Sul-Americana',remaining)];
+    S.rivalry=LEAGUE_DEFS.map((L,li)=>{const ids=S.teams.map((t,i)=>i).filter(i=>S.teams[i].li===li);return{a:ids[0],b:ids[1],name:`Clássico ${L.name}`};});
+  }else{
+    const sorted=LEAGUE_DEFS.map((_,li)=>S.previousRankings?.[li]||sortedIdx(li));
+    const rank=(li,a,b)=>sorted[li].slice(a,b);
+    const big=(a,b)=>[0,1,2,3].flatMap(li=>rank(li,a,b));
+    const defs=[
+      ['Liga dos Campeões',[...big(0,7),...rank(4,0,4),...rank(5,0,4)],8],
+      ['Liga Europa',[...big(7,13),...rank(4,4,10),...rank(5,4,10)],8],
+      ['Liga da Conferência',[...big(13,19),...rank(4,10,16),...rank(5,10,16)],8]
+    ];
+    S.cont=defs.map(([name,teams,leagueDays])=>{
+      const ids=shuffle(teams),tab={};ids.forEach(t=>{tab[t]={P:0,W:0,D:0,Lo:0,GF:0,GA:0};});
+      return{name,leagueDays,teams:ids,fx:circleRounds(ids,leagueDays),tab,lost:{},champion:null,top:[],po:[],ko:[],grouped:false};
+    });
+    if(!S.rivalry)S.rivalry=LEAGUE_DEFS.map((L,li)=>{const ids=S.teams.map((t,i)=>i).filter(i=>S.teams[i].li===li);return{a:ids[0],b:ids[1],name:`Derby ${L.country}`};});
+  }
+  S.finalMotm=null;
+}
+function setupBrazilCups(){
+  const all=S.teams.map((_,i)=>i);
+  const states=['SP','RJ','MG','RS','PR','BA','CE','GO'];
+  S.stateCups=states.map(st=>({name:`Campeonato Estadual · ${st}`,state:st,pool:shuffle(all.filter(i=>S.teams[i].state===st)),round:0,champion:null,done:false}));
+  S.brazilCup={name:'Copa do Brasil',pool:shuffle(all),round:0,champion:null,done:false};
+}
+function playKnockoutStage(cup){
+  if(!cup||cup.done||cup.pool.length<=1)return;
+  const pool=cup.pool,next=[];
+  for(let i=0;i<pool.length;i+=2){
+    const h=pool[i],a=pool[i+1];
+    if(a==null){next.push(h);continue;}
+    const res=playMatch(h,a,false,`${cup.name} · ${cup.round===0?'1ª fase':`${cup.round+1}ª fase`}`);
+    next.push(res.w);
+  }
+  cup.pool=shuffle(next);cup.round++;
+  if(cup.pool.length===1){cup.champion=cup.pool[0];cup.done=true;}
+}
+function playBrazilCupStages(){
+  const stage=S.cupSchedule.indexOf(S.round);
+  if(stage>=0)playKnockoutStage(S.brazilCup);
+  const stateStage=S.stateCupSchedule.indexOf(S.round);
+  if(stateStage>=0)(S.stateCups||[]).forEach(c=>playKnockoutStage(c));
+}
+function updTab(c,h,a,gh,ga){
+  const th=c.tab[h],ta=c.tab[a];
+  th.GF+=gh;th.GA+=ga;ta.GF+=ga;ta.GA+=gh;
+  if(gh>ga){th.P+=3;th.W++;ta.Lo++;}
+  else if(gh<ga){ta.P+=3;ta.W++;th.Lo++;}
+  else{th.P++;ta.P++;th.D++;ta.D++;}
+}
+function prepareKO(c){
+  const sorted=c.teams.slice().sort((x,y)=>cmpT(c.tab[x],c.tab[y]));
+  for(let i=24;i<sorted.length;i++)c.lost[sorted[i]]='eliminado na fase de liga';
+  c.top=sorted.slice(0,8);
+  c.po=[];for(let i=0;i<8;i++)c.po.push([sorted[8+i],sorted[23-i]]);
+  c.ko=[];
+}
+function playContRound(day){
+  S.cont.forEach(c=>{
+    if(day<c.leagueDays){
+      c.fx[day].forEach(([h,a])=>{
+        const res=playMatch(h,a,false,`${c.name} · ${c.grouped?'fase de grupos':'fase de liga'}, rodada ${day+1}`);
+        updTab(c,h,a,res.gh,res.ga);
+      });
+      if(day===c.leagueDays-1){
+        if(c.grouped){
+          c.ko=[];
+          c.groups.forEach(g=>g.slice().sort((x,y)=>cmpT(c.tab[x],c.tab[y])).slice(0,2).forEach(t=>c.ko.push(t)));
+        }else prepareKO(c);
+      }
+      return;
+    }
+    if(c.grouped){
+      const lab=BR_KO_LABELS[day-c.leagueDays];
+      if(!lab||c.ko.length<2)return;
+      const winners=[];
+      for(let i=0;i<c.ko.length;i+=2){
+        const h=c.ko[i],a=c.ko[i+1];if(a==null){winners.push(h);continue;}
+        const res=lab==='Final'?playMatch(h,a,false,`${c.name} · ${lab}`):playTwoLegTie(h,a,`${c.name} · ${lab}`),loser=res.w===h?a:h;
+        c.lost[loser]=lab==='Final'?'vice-campeão':`eliminado ${lab.toLowerCase()}`;
+        if(lab==='Final'&&c.name==='CONMEBOL Libertadores')S.finalMotm=res.best;
+        winners.push(res.w);
+      }
+      c.ko=winners;if(winners.length===1)c.champion=winners[0];
+      return;
+    }
+    const lab=KO_LABELS[day-c.leagueDays];
+    if(day===c.leagueDays){
+      const winners=c.po.map(([h,a])=>{const res=playTwoLegTie(h,a,`${c.name} · ${lab}`);c.lost[res.w===h?a:h]='eliminado no playoff';return res.w;});
+      c.ko=[];c.top.forEach((t,i)=>{c.ko.push(t,winners[i]);});return;
+    }
+    if(!lab||c.ko.length<2)return;
+    const winners=[];
+    for(let i=0;i<c.ko.length;i+=2){const h=c.ko[i],a=c.ko[i+1];if(a==null){winners.push(h);continue;}const res=lab==='Final'?playMatch(h,a,false,`${c.name} · ${lab}`):playTwoLegTie(h,a,`${c.name} · ${lab}`);const l=res.w===h?a:h;c.lost[l]=lab==='Final'?'vice-campeão':`eliminado ${lab.toLowerCase()}`;if(lab==='Final'&&c.name==='Liga dos Campeões')S.finalMotm=res.best;winners.push(res.w);}
+    c.ko=winners;if(winners.length===1)c.champion=winners[0];
+  });
+}
+function playRound(){
+  if(S.round>=ROUNDS||S.stage!=='play')return;
+  if(S.round===S.blockStart&&(S.trainingUsed||0)<1){S.err='Antes de iniciar este período, conclua um treino.';render();return;}
+  const r=S.round;
+  if(r<LEAGUE_ROUNDS){LEAGUE_DEFS.forEach((_,li)=>S.leagueFx[li][r].forEach(([h,a])=>playMatch(h,a,true,`${LEAGUE_DEFS[li].name} · Rodada ${r+1}`)));}
+  const contDay=(S.contSchedule||[]).indexOf(r);
+  if(contDay>=0){playContRound(contDay);S.contDay=contDay+1;}
+  if(LEAGUE_DEFS===BRA_LEAGUE_DEFS)playBrazilCupStages();
+  else{const cupStage=(S.cupSchedule||[]).indexOf(r);if(cupStage>=0)(S.domesticCup||[]).forEach(c=>playKnockoutStage(c));}
+  tickRecovery();S.round++;
+  if(S.round>=ROUNDS){endSeason();return;}
+  if([6,12,18,24,30,38].includes(S.round))closeBlock(!S.autoSim);
+}
+function nextPeriodEnd(){return [6,12,18,24,30,38].find(x=>x>S.round)||ROUNDS;}
+function periodNumber(){return Math.min(6,[6,12,18,24,30,38].findIndex(x=>x>S.round)+1);}
+function playPeriod(){
+  if(S.stage!=='play'||S.round>=ROUNDS)return;
+  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
+  const target=nextPeriodEnd();
+  S.autoSim=false;
+  S.err='';
+  try{
+    while(S.round<target&&S.stage==='play')playRound();
+  }catch(e){console.error(e);S.err='Erro ao simular o período: '+e.message;}
+  render();
+}
+function playSeason(){
+  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
+  while(S.round<ROUNDS&&S.stage==='play'){if(S.round===S.blockStart&&(S.trainingUsed||0)<1)break;playRound();}
+  render();
+}
+function simulateSeason(){
+  if((S.trainingUsed||0)<1){S.err='Treino obrigatório: escolha um foco antes de avançar o período.';render();return;}
+  S.autoSim=true;
+  S.err='';
+  try{ playSeason(); }catch(e){ console.error(e); S.err='Erro na simulação: '+e.message; S.autoSim=false; render(); }
+}
+function currencyLabel(){return LEAGUE_DEFS===BRA_LEAGUE_DEFS?'R$':'€';}
+function moneyText(v){return LEAGUE_DEFS===BRA_LEAGUE_DEFS?`R$ ${Math.round(v||0).toLocaleString('pt-BR')}`:`€ ${(Math.round(v||0)).toLocaleString('pt-BR')}`;}
+function annualSalaryText(v){return LEAGUE_DEFS===BRA_LEAGUE_DEFS?`R$ ${Math.round((v||0)*1000000*5.5).toLocaleString('pt-BR')}/ano`:`€ ${Math.round((v||0)*1000000).toLocaleString('pt-BR')}/ano`;}
+function periodSalary(p=me()){
+  const annual=(p?.contract?.salary||0)*1000000;
+  return annual*(LEAGUE_DEFS===BRA_LEAGUE_DEFS?5.5:1)*6/52;
+}
+function payPeriodSalary(block){
+  const key=`${S.season}-${block.num}`;
+  if((S.paidPeriods||[]).includes(key))return;
+  const weeks=Math.max(0,block.to-block.from+1);
+  const amount=Math.round(periodSalary()*weeks/6);
+  S.money=(S.money||0)+amount;S.paidPeriods=S.paidPeriods||[];S.paidPeriods.push(key);
+  const payment={season:S.season,period:block.num,amount,date:`Rodadas ${block.from}–${block.to}`,currency:currencyLabel()};
+  S.payments=S.payments||[];S.payments.unshift(payment);S.payments=S.payments.slice(0,30);S.lastPayment=payment;
+  S.news.unshift({season:S.season,text:`Salário recebido: ${moneyText(amount)} pelo período ${block.num}.`});
+}
+function makePeriodObjective(){
+  const p=me();
+  if(!p)return null;
+  const pool=p.pos==='Atacante'?[{type:'g',target:2,label:'Marcar 2 gols'},{type:'a',target:2,label:'Dar 2 assistências'},{type:'j',target:5,label:'Participar de 5 jogos'}]
+    :p.pos==='Meia'?[{type:'a',target:2,label:'Dar 2 assistências'},{type:'g',target:1,label:'Marcar 1 gol'},{type:'j',target:5,label:'Participar de 5 jogos'}]
+    :p.pos==='Defensor'?[{type:'j',target:5,label:'Participar de 5 jogos'},{type:'cc',target:3,label:'Ajudar em 3 jogos sem sofrer gols'},{type:'g',target:1,label:'Marcar 1 gol ou participar de uma bola parada decisiva'}]
+    :[{type:'j',target:5,label:'Participar de 5 jogos'},{type:'cc',target:2,label:'Conseguir 2 jogos sem sofrer gols'},{type:'sv',target:12,label:'Fazer 12 defesas'}];
+  const o=pick(pool);return {...o,base:p.s[o.type]||0,done:false};
+}
+function resolvePeriodObjective(){
+  const o=S.objective,p=me();if(!o||!p||o.done)return;
+  const now=p.s[o.type]||0,progress=now-(o.base||0),success=progress>=o.target;
+  o.done=true;o.success=success;o.progress=progress;
+  if(success){p.mental=clamp((p.mental??50)+1.5,0,100);p.morale=clamp((p.morale??60)+4,0,100);p.form=clamp((p.form??50)+3,0,100);S.coach.trust=clamp(S.coach.trust+4,0,100);const reward=LEAGUE_DEFS===BRA_LEAGUE_DEFS?25000:5000;S.money=(S.money||0)+reward;S.objectiveResult=`Meta cumprida: ${o.label}. Você recebeu ${moneyText(reward)} e ganhou confiança.`;}
+  else S.objectiveResult=`Meta não concluída: ${o.label}. Use o próximo período para buscar uma nova conquista.`;
+}
+function closeBlock(modal){
+  if(!(S.blockMatches||[]).length)return;
+  if(S.blockStart===S.round&&!(S.blockMatches||[]).length)return;
+  const cur=me().s,base=S.blockBase;
+  const played=S.blockMatches.filter(m=>m.played&&m.rating!=null);
+  const sum={
+    num:S.blocks.length+1,kind:'mixed',phaseNum:S.blocks.length+1,from:S.blockStart+1,to:S.round,
+    j:cur.j-base.j,g:cur.g-base.g,a:cur.a-base.a,dr:cur.dr-base.dr,cc:cur.cc-base.cc,
+    matches:S.blockMatches,
+    avg:played.length?Math.round(played.reduce((x,m)=>x+m.rating,0)/played.length*10)/10:null
+  };
+  sum.cons=sum.j?Math.round(sum.cc/sum.j*100):0;
+  payPeriodSalary(sum);
+  resolvePeriodObjective();
+  S.blocks.push(sum);
+  S.blockStart=S.round;
+  S.blockBase={j:cur.j,g:cur.g,a:cur.a,dr:cur.dr,cc:cur.cc};
+  S.blockMatches=[];
+  S.trainingUsed=0;S.trainingAttrs=[];
+  S.objective=makePeriodObjective();
+  if(modal){S.lastBlock=sum;S.stage='block';}
+}
+function continueAfterBlock(){
+  // Uma história de decisão aparece depois de cada período concluído.
+  // O histórico de eventos é da carreira e evita repetir histórias até esgotar a lista.
+  S.autoSim=false;
+  createSeasonEvent();
+  S.decisionNext='play';
+  S.stage='randomEvent';
+  render();
+}
+function nextMatchText(){
+  const mt=me().team,li=me().team!=null?S.teams[me().team].li:0;
+  if(S.round<LEAGUE_ROUNDS){const f=S.leagueFx[li][S.round].find(([x,y])=>x===mt||y===mt);if(f)return f[0]===mt?`em casa, contra ${S.teams[f[1]].name}`:`fora, contra ${S.teams[f[0]].name}`;}
+  const nextCont=(S.contSchedule||[]).findIndex((r,i)=>r>=S.round&&S.cont?.some(c=>c.lost[mt]==null));
+  if(nextCont>=0)return `competição continental · ${S.cont[nextCont]?.name||'próxima fase'}`;
+  if(LEAGUE_DEFS===BRA_LEAGUE_DEFS)return 'Brasileirão, Copa do Brasil e estaduais';
+  return 'Liga nacional e copas';
+}
+function phaseText(){return S.round>=ROUNDS?'temporada encerrada':`calendário misto · rodada ${S.round+1} de ${ROUNDS}`;}
+
+/* ====== Seleções ====== */
+function internationalBreak(){
+  const myN=me().nat;
+  S.natSquads={};S.natLog=[];S.copaBest=null;
+  NATIONS.forEach(n=>{
+    const cands=Object.values(S.players).filter(p=>p.nat===n);
+    const sel=[];
+    Object.entries(NAT_QUOTA).forEach(([pos,q])=>{
+      cands.filter(p=>p.pos===pos)
+        .map(p=>({p,score:ovrFrom(p.attr,p.pos)+((p.lastRt??6)-6)*2}))
+        .sort((a,b)=>b.score-a.score)
+        .slice(0,q)
+        .forEach(x=>sel.push(x.p.id));
+    });
+    const top=sel.map(id=>ovrFrom(S.players[id].attr,S.players[id].pos)).sort((a,b)=>b-a).slice(0,11);
+    S.natSquads[n]={squad:sel,rating:top.length?top.reduce((x,y)=>x+y,0)/top.length:60};
+  });
+  const distribute=(n,gf)=>{
+    const sq=S.natSquads[n].squad.map(id=>S.players[id]).filter(p=>p.inj<=0&&p.sus<=0&&p.seasonBan!==S.season);
+    const on=shuffle(sq).slice(0,11);
+    on.forEach(p=>{p.s.nj++;});
+    for(let i=0;i<gf;i++){
+      const sc=weightedPick(on,p=>WG[p.pos]*p.attr.fin/100);
+      if(!sc)continue;
+      sc.s.ng++;
+      if(Math.random()<.7){
+        const as=weightedPick(on.filter(p=>p!==sc),p=>WA[p.pos]*p.attr.pas/100);
+        if(as)as.s.na++;
+      }
+    }
+  };
+  const table={};
+  NATIONS.forEach(n=>{table[n]={n,P:0,GF:0,GA:0};});
+  const playNat=(a,b,kind)=>{
+    const ra=S.natSquads[a].rating,rb=S.natSquads[b].rating;
+    const ga=poisson(clamp(1.3+(ra-rb)/25,.2,3.2)),gb=poisson(clamp(1.3-(ra-rb)/25,.2,3.2));
+    distribute(a,ga);distribute(b,gb);
+    if(kind==='Eliminatórias'){
+      table[a].GF+=ga;table[a].GA+=gb;table[b].GF+=gb;table[b].GA+=ga;
+      if(ga>gb)table[a].P+=3;else if(gb>ga)table[b].P+=3;else{table[a].P++;table[b].P++;}
+    }
+    if(a===myN||b===myN)S.natLog.push(`${kind}: ${a} ${ga} x ${gb} ${b}`);
+    if(ga!==gb)return ga>gb?a:b;
+    return Math.random()<.5?a:b;
+  };
+  const friendlies=shuffle(NATIONS);
+  for(let i=0;i<friendlies.length;i+=2)playNat(friendlies[i],friendlies[i+1],'Amistoso');
+  let kind,champion=null;
+  if(S.season%2===1){
+    kind='Eliminatórias';
+    for(let i=0;i<NATIONS.length;i++)for(let j=i+1;j<NATIONS.length;j++)playNat(NATIONS[i],NATIONS[j],kind);
+    S.natQual=Object.values(table).sort((x,y)=>(y.P-x.P)||((y.GF-y.GA)-(x.GF-x.GA))||(y.GF-x.GF)).slice(0,8).map(t=>t.n);
+  }else{
+    kind='Copa do Mundo';
+    const q=S.natQual.length>=8?S.natQual:NATIONS.slice(0,8);
+    const qf=[];for(let i=0;i<8;i+=2)qf.push(playNat(q[i],q[i+1],kind));
+    const sf=[playNat(qf[0],qf[3],kind),playNat(qf[1],qf[2],kind)];
+    champion=playNat(sf[0],sf[1],kind);
+    S.natWinners.push({season:S.season,nation:champion,copa:kind});
+    if(champion===myN)S.natTitles.push({season:S.season,name:'Copa do Mundo',nation:champion});
+    const sq=S.natSquads[champion].squad.map(id=>S.players[id]).filter(Boolean);
+    const b=sq.reduce((x,y)=>(!x||(y.s.ng+y.s.na)>(x.s.ng+x.s.na))?y:x,null);
+    S.copaBest=b?b.id:null;
+  }
+  const mine=me().s;
+  return{
+    nation:myN,kind,convoked:S.natSquads[myN].squad.includes(S.meId),
+    j:mine.nj,g:mine.ng,a:mine.na,champion:champion===myN,champNation:champion,
+    qualified:S.natQual.includes(myN),matches:S.natLog.slice()
+  };
+}
+
+/* ====== Prêmios, recordes e notícias (seções 11 a 15) ====== */
+function computeAwards(){
+  const all=Object.values(S.players).filter(p=>p.s.j>=5);
+  const out=[];
+  const best=(list,f)=>list.reduce((b,x)=>(b===null||f(x)>f(b))?x:b,null);
+  const avgR=p=>p.s.rn?p.s.rt/p.s.rn:0;
+  const add=(award,p,crit)=>{
+    if(!p)return;
+    out.push({award,name:p.name,team:S.teams[p.team].name,me:p.id===S.meId,crit,age:p.age});
+    p.c.awards.push(`${award} · temporada ${S.season}`);
+  };
+  add('Bola de Ouro',best(all,p=>p.s.g*3+p.s.a*2+avgR(p)*2+p.s.motm*2+S.teams[p.team].P/38*4),'Melhor desempenho geral da temporada');
+  add('The Best',best(all.filter(p=>p.s.j>=8),p=>avgR(p)*8+p.s.g*1.8+p.s.a*1.25+p.s.motm*2+S.teams[p.team].P/38*4),'Combinação de nota média, gols, assistências e impacto coletivo');
+  add('Luva de Ouro',best(all.filter(p=>p.pos==='Goleiro'&&p.s.j>=5),p=>p.s.cs*2+p.s.sv*.2),'Mais jogos sem sofrer gols e defesas entre goleiros');
+  add('Golden Boy',best(all.filter(p=>p.age<=21),p=>avgR(p)*7+p.s.g*1.2+p.s.a+p.pot*.08),'Melhor temporada entre jogadores de até 21 anos');
+  add('Chuteira de Ouro',best(all,p=>p.s.g),'Maior número de gols em todas as competições');
+  {
+    const conmebolCountries=['Brasil','Argentina'];
+    const americas=all.filter(p=>p.s.j>=5&&conmebolCountries.includes(LEAGUE_DEFS[S.teams[p.team].li]?.country));
+    if(americas.length)add('Rei das Américas',best(americas,p=>p.s.g*2+p.s.a*1.5+avgR(p)*2+p.s.motm+S.teams[p.team].P/38*3),'Melhor jogador atuando em clubes da CONMEBOL');
+  }
+  return out;
+}
+function addCareerAll(){
+  Object.values(S.players).forEach(q=>{
+    const s=q.s,c=q.c;
+    SEASON_KEYS.forEach(k=>{c[k]=(c[k]||0)+s[k];});
+  });
+}
+function addSeasonToCareer(){
+  const s=me().s,c=me().c;
+  SEASON_KEYS.forEach(k=>{c[k]=(c[k]||0)+s[k];});
+}
+function updateRecords(){
+  const R=lsGet('mrcraque-recordes')||{};
+  const broke=[];
+  const LBL={artilheiro:'Maior artilheiro (gols na carreira)',assistencias:'Mais assistências na carreira',golsTemporada:'Mais gols em uma temporada',bolas:'Mais Bolas de Ouro',titulos:'Mais títulos',jogos:'Mais jogos disputados',overall:'Maior overall alcançado'};
+  const consider=(key,val,q)=>{
+    if(val==null||val<=0)return;
+    if(!R[key]||val>R[key].v){
+      R[key]={v:val,name:q.name,team:S.teams[q.team]?S.teams[q.team].name:'—',season:S.season};
+      if(q.id===S.meId)broke.push(`${LBL[key]||key}: ${val}`);
+    }
+  };
+  Object.values(S.players).forEach(q=>{
+    consider('artilheiro',q.c.g,q);
+    consider('assistencias',q.c.a,q);
+    consider('golsTemporada',q.s.g,q);
+    consider('bolas',q.c.awards.filter(a=>a.startsWith('Bola de Ouro')).length,q);
+    consider('titulos',q.c.titles||0,q);
+    consider('jogos',q.c.j,q);
+    consider('overall',q.peak||0,q);
+  });
+  (S.lastAwards||[]).forEach(a=>{
+    const k='jovem:'+a.award;
+    if(!R[k]||a.age<R[k].age)R[k]={age:a.age,name:a.name,team:a.team,season:S.season};
+  });
+  lsSet('mrcraque-recordes',R);
+  return broke;
+}
+function recordTransfer(q,from,to){
+  const R=lsGet('mrcraque-recordes')||{};
+  const v=valueOf(q);
+  if(!R.bigTransfer||v>R.bigTransfer.v)R.bigTransfer={v,name:q.name,from,to,season:S.season};
+  lsSet('mrcraque-recordes',R);
+}
+function randomEvent(){
+  const stars=Object.values(S.players).filter(q=>q.id!==S.meId&&!q.keep&&q.inj<=0&&ovrFrom(q.attr,q.pos)>=75);
+  if(!stars.length||Math.random()>.6)return;
+  const q=pick(stars);
+  q.inj=rnd(3,6);
+  S.news.unshift({season:S.season,text:`${q.name} (${S.teams[q.team].name}) sofre lesão e fica fora por ${q.inj} rodadas.`});
+}
+function afterReport(){
+  // As histórias de decisão já acontecem entre os seis períodos da temporada.
+  // Ao fim da temporada, segue diretamente para a próxima etapa sem duplicar evento.
+  S.decisionNext=S.report.last?'end':'upgrade';
+  S.stage=S.report.last?'careerEnd':'upgrade';
+  render();
+}
+function createSeasonEvent(){
+  const events=[
+    {id:'rival',title:'Provocação nas redes sociais',text:'Um rival publicou uma provocação sobre você depois da temporada. Como reage?',a:'Responder com respeito',b:'Ignorar a provocação'},
+    {id:'coach',title:'Conversa com o treinador',text:'O treinador quer saber se você pretende assumir mais responsabilidade no elenco.',a:'Pedir orientação e ouvir',b:'Exigir mais espaço publicamente'},
+    {id:'press',title:'Notícia na imprensa',text:'Um portal publicou uma notícia exagerada sobre sua última atuação.',a:'Esclarecer com calma',b:'Não comentar'},
+    {id:'charity',title:'Convite beneficente',text:'Uma instituição convidou você para uma ação com crianças e torcedores.',a:'Participar',b:'Recusar para descansar'},
+    {id:'sponsor',title:'Proposta de patrocinador',text:'Uma marca oferece um contrato de divulgação.',a:'Aceitar',b:'Recusar'},
+    {id:'teammate',title:'Apoio a um companheiro',text:'Um jovem do elenco pediu conselhos para melhorar.',a:'Ajudar',b:'Não se envolver'},
+    {id:'agent_fee',title:'Empresário promete um grande negócio',text:'Seu empresário pede um adiantamento para negociar um contrato, mas não apresenta garantias.',a:'Pagar R$ 12.000',b:'Recusar'},
+    {id:'bad_deal',title:'Investimento duvidoso',text:'Um conhecido oferece um investimento que pode render muito, mas não explica os riscos.',a:'Investir R$ 8.000',b:'Guardar o dinheiro'},
+    {id:'bonus',title:'Bônus inesperado',text:'O clube reconheceu sua dedicação e abriu uma negociação de bônus.',a:'Negociar com firmeza',b:'Aceitar a primeira proposta'},
+    {id:'party',title:'Festa na véspera',text:'Amigos convidam você para uma festa na noite anterior a um compromisso importante.',a:'Ficar pouco tempo',b:'Não ir e descansar'},
+    {id:'leak',title:'Vazamento de conversa',text:'Uma conversa privada sua foi compartilhada fora de contexto.',a:'Conversar com a pessoa envolvida',b:'Responder publicamente'},
+    {id:'charity_donation',title:'Campanha solidária',text:'Uma campanha local precisa de ajuda para comprar materiais esportivos.',a:'Doar R$ 5.000',b:'Divulgar a campanha'},
+    {id:'fan_gift',title:'Presente de torcedor',text:'Um torcedor envia uma lembrança e uma carta contando sua história.',a:'Agradecer pessoalmente',b:'Enviar agradecimento pelas redes'},
+    {id:'academy',title:'Treino com a base',text:'O clube convida você para orientar atletas da base em um treino especial.',a:'Participar',b:'Aproveitar o dia livre'},
+    {id:'brand',title:'Campanha publicitária',text:'Uma marca oferece pagamento para uma campanha curta.',a:'Aceitar a campanha',b:'Recusar para preservar a agenda'},
+    {id:'lost_wallet',title:'Carteira perdida',text:'Você percebe que perdeu a carteira durante um passeio.',a:'Procurar ajuda para recuperar',b:'Bloquear cartões e seguir'},
+    {id:'car_repair',title:'Problema no carro',text:'Seu carro precisa de um conserto inesperado.',a:'Resolver agora por R$ 4.000',b:'Usar transporte por aplicativo por enquanto'},
+    {id:'family',title:'Ajuda à família',text:'Um familiar pede ajuda financeira para uma emergência doméstica.',a:'Enviar R$ 6.000',b:'Ajudar a encontrar outra solução'},
+    {id:'rumor',title:'Rumor de transferência',text:'Surge um rumor de que você quer sair do clube, mas não é verdade.',a:'Reafirmar compromisso',b:'Deixar o empresário responder'},
+    {id:'captain',title:'Faixa de capitão',text:'O elenco considera você para ser um dos capitães.',a:'Aceitar a responsabilidade',b:'Dizer que ainda não é o momento'},
+    {id:'media_training',title:'Curso de comunicação',text:'O clube oferece um curso rápido para entrevistas e redes sociais.',a:'Fazer o curso',b:'Dispensar o convite'},
+    {id:'equipment',title:'Equipamento novo',text:'Uma loja oferece material esportivo com desconto especial.',a:'Comprar por R$ 3.000',b:'Economizar'},
+    {id:'scout',title:'Olheiro estrangeiro',text:'Um olheiro quer conversar sobre oportunidades futuras.',a:'Conversar com transparência',b:'Pedir para falar com seu empresário'},
+    {id:'fake_docs',title:'Atalho ilegal oferecido por um empresário',text:'Um empresário oferece alterar documentos esportivos para tentar conseguir uma vantagem. É uma fraude e pode terminar em punição.',a:'Aceitar o esquema',b:'Recusar e se afastar'},
+    {id:'training_camp',title:'Convite para treinar',text:'Um preparador oferece uma semana extra de trabalho técnico supervisionado.',a:'Participar',b:'Descansar e recuperar'},
+    {id:'contract_delay',title:'Salário atrasado',text:'O pagamento do clube atrasou e a diretoria ainda não explicou o motivo.',a:'Conversar com a diretoria',b:'Esperar alguns dias'},
+    {id:'local_event',title:'Evento da cidade',text:'A prefeitura convidou você para visitar um projeto esportivo local.',a:'Comparecer',b:'Agradecer e recusar'},
+    {id:'agent_switch',title:'Proposta de outro empresário',text:'Outro empresário promete conseguir contratos melhores, mas cobra uma taxa inicial.',a:'Pagar R$ 10.000',b:'Continuar com seu representante atual'}
+  ];
+  const history=S.eventHistory||[];let available=events.filter(e=>!history.some(h=>h.id===e.id));
+  if(!available.length){S.eventHistory=[];available=events;}
+  S.currentEvent=pick(available);S.eventSeason=S.season;
+}
+function chooseCareerEvent(choice){
+  const e=S.currentEvent;if(!e||S.eventSeason!==S.season){S.stage='upgrade';return render();}
+  const p=me();let result='';const good=Math.random()<clamp(.35+(p.mental??50)*.003+(S.coach.trust??50)*.0015,.35,.80);
+  if(e.id==='rival'){
+    if(choice==='a'){p.morale=clamp(p.morale+3,0,100);S.fanSupport=clamp(S.fanSupport+4,0,100);result='Você respondeu com respeito e ganhou pontos com a torcida.';}
+    else{p.morale=clamp(p.morale+1,0,100);result='Você ignorou a provocação e evitou alimentar a rivalidade.';}
+  }else if(e.id==='coach'){
+    if(choice==='a'){S.coach.trust=clamp(S.coach.trust+6,0,100);p.morale=clamp(p.morale+2,0,100);result='A conversa foi positiva. O treinador valorizou sua postura.';}
+    else{S.coach.trust=clamp(S.coach.trust-8,0,100);result='A cobrança pública incomodou o treinador e reduziu a confiança.';}
+  }else if(e.id==='press'||e.id==='leak'){
+    if(choice==='a'){S.fanSupport=clamp(S.fanSupport+5,0,100);S.coach.trust=clamp(S.coach.trust+2,0,100);result='Você lidou com a situação com calma e a repercussão diminuiu.';}
+    else{S.fanSupport=clamp(S.fanSupport-5,0,100);p.morale=clamp(p.morale-2,0,100);result='A polêmica cresceu e afetou sua relação com parte da torcida.';}
+  }else if(e.id==='charity'||e.id==='academy'||e.id==='local_event'){
+    if(choice==='a'){S.fanSupport=clamp(S.fanSupport+7,0,100);p.morale=clamp(p.morale+3,0,100);result='A participação foi um sucesso e aproximou você da comunidade.';}
+    else{p.fitness=clamp(p.fitness+4,0,100);result='Você aproveitou o tempo livre para descansar.';}
+  }else if(e.id==='sponsor'||e.id==='brand'){
+    if(choice==='a'){S.money=(S.money||0)+15000;result='A campanha foi concluída e você recebeu R$ 15.000.';}
+    else{S.fanSupport=clamp(S.fanSupport+2,0,100);result='Você recusou a proposta e manteve a agenda livre.';}
+  }else if(e.id==='teammate'){
+    if(choice==='a'){S.coach.trust=clamp(S.coach.trust+3,0,100);p.morale=clamp(p.morale+3,0,100);result='O companheiro evoluiu e o treinador valorizou sua liderança.';}
+    else{result='Você preferiu não se envolver. O companheiro buscou ajuda de outro atleta.';}
+  }else if(e.id==='agent_fee'||e.id==='agent_switch'){
+    if(choice==='a'){if(good){S.money=(S.money||0)+25000;result='A negociação deu certo e rendeu R$ 25.000.';}else{S.money=(S.money||0)- (e.id==='agent_fee'?12000:10000);result='A negociação fracassou. Você perdeu o valor adiantado.';}}
+    else{S.coach.trust=clamp(S.coach.trust+1,0,100);result='Você evitou o risco e manteve sua situação estável.';}
+  }else if(e.id==='bad_deal'){
+    if(choice==='a'){if(good){S.money=(S.money||0)+16000;result='O investimento teve retorno e você recebeu R$ 16.000.';}else{S.money=(S.money||0)-8000;result='O investimento deu errado e você perdeu R$ 8.000.';}}
+    else{result='Você decidiu não arriscar suas economias.';}
+  }else if(e.id==='bonus'){
+    if(choice==='a'){if(good){S.money=(S.money||0)+20000;result='A negociação foi ótima: bônus extra de R$ 20.000.';}else{S.coach.trust=clamp(S.coach.trust-3,0,100);result='A negociação não agradou à diretoria e o bônus foi cancelado.';}}
+    else{S.money=(S.money||0)+7000;result='Você aceitou a primeira proposta e recebeu R$ 7.000.';}
+  }else if(e.id==='party'){
+    if(choice==='a'){if(good){p.morale=clamp(p.morale+3,0,100);result='Você voltou cedo e começou bem o período de preparação.';}else{p.fitness=clamp(p.fitness-8,0,100);result='Você perdeu parte do descanso e sua condição física caiu.';}}
+    else{p.fitness=clamp(p.fitness+5,0,100);result='Você descansou e recuperou a condição física.';}
+  }else if(e.id==='charity_donation'||e.id==='family'){
+    const cost=e.id==='family'?6000:5000;
+    if(choice==='a'){S.money=(S.money||0)-cost;S.fanSupport=clamp(S.fanSupport+3,0,100);result=`Você ajudou e gastou R$ ${cost.toLocaleString('pt-BR')}.`;}
+    else{result='Você não enviou dinheiro, mas indicou outras formas de conseguir ajuda.';}
+  }else if(e.id==='fan_gift'){
+    S.fanSupport=clamp(S.fanSupport+(choice==='a'?5:3),0,100);p.morale=clamp(p.morale+2,0,100);result='O torcedor ficou feliz com o agradecimento.';
+  }else if(e.id==='lost_wallet'){
+    if(choice==='a'&&good){S.money=(S.money||0)+2000;result='A carteira foi encontrada e devolvida. Você recuperou R$ 2.000 em dinheiro.';}
+    else{S.money=(S.money||0)-2000;result='Você não recuperou o dinheiro da carteira e perdeu R$ 2.000.';}
+  }else if(e.id==='car_repair'||e.id==='equipment'){
+    const cost=e.id==='car_repair'?4000:3000;
+    if(choice==='a'){S.money=(S.money||0)-cost;result=`Você resolveu a situação e gastou R$ ${cost.toLocaleString('pt-BR')}.`;}
+    else{p.morale=clamp(p.morale-1,0,100);result='Você adiou a compra e preservou seu dinheiro.';}
+  }else if(e.id==='rumor'){
+    if(choice==='a'){S.coach.trust=clamp(S.coach.trust+5,0,100);S.fanSupport=clamp(S.fanSupport+3,0,100);result='Sua declaração encerrou os rumores e reforçou a confiança.';}
+    else{if(good){result='Seu empresário esclareceu tudo sem problemas.';}else{S.fanSupport=clamp(S.fanSupport-6,0,100);result='A resposta demorou e os rumores ganharam força.';}}
+  }else if(e.id==='captain'){
+    if(choice==='a'){S.coach.trust=clamp(S.coach.trust+5,0,100);p.morale=clamp(p.morale+3,0,100);result='Você aceitou a faixa e o elenco reconheceu sua liderança.';}
+    else{p.morale=clamp(p.morale+1,0,100);result='Você preferiu esperar mais um pouco antes de assumir a função.';}
+  }else if(e.id==='media_training'){
+    if(choice==='a'){S.fanSupport=clamp(S.fanSupport+4,0,100);result='O curso ajudou você a se comunicar melhor com a imprensa.';}
+    else{result='Você dispensou o curso e manteve sua rotina.';}
+  }else if(e.id==='scout'){
+    if(choice==='a'){if(good){S.fanSupport=clamp(S.fanSupport+2,0,100);result='A conversa foi positiva e abriu portas para o futuro.';}else{S.coach.trust=clamp(S.coach.trust-4,0,100);result='O clube não gostou de saber da conversa sem aviso.';}}
+    else{result='Seu empresário conduziu o contato e manteve o clube informado.';}
+  }else if(e.id==='fake_docs'){
+    if(choice==='a'){if(good){S.money=(S.money||0)+10000;result='O esquema passou despercebido por enquanto, mas você ficou envolvido em uma fraude e sob risco de investigação.';}else{p.seasonBan=S.season+1;S.coach.trust=clamp(S.coach.trust-25,0,100);S.fanSupport=clamp(S.fanSupport-18,0,100);result='A fraude foi descoberta. Você perdeu R$ 10.000, foi suspenso de toda a próxima temporada e perdeu a confiança do clube e da torcida.';S.money=(S.money||0)-10000;}}
+    else{S.coach.trust=clamp(S.coach.trust+2,0,100);result='Você recusou a fraude e se afastou do empresário. Sua carreira ficou protegida.';}
+  }else if(e.id==='training_camp'){
+    if(choice==='a'){if(good){p.morale=clamp(p.morale+3,0,100);p.fitness=clamp(p.fitness+5,0,100);result='O trabalho extra foi produtivo e você ganhou confiança e condicionamento.';}else{p.fitness=clamp(p.fitness-5,0,100);result='O excesso de atividades cansou você. Seu condicionamento caiu.';}}
+    else{p.fitness=clamp(p.fitness+5,0,100);result='Você descansou e recuperou energia.';}
+  }else if(e.id==='contract_delay'){
+    if(choice==='a'){if(good){S.money=(S.money||0)+5000;result='A diretoria resolveu o atraso e pagou R$ 5.000 adicionais.';}else{S.coach.trust=clamp(S.coach.trust-2,0,100);result='A conversa não resolveu o problema e gerou um pequeno desgaste.';}}
+    else{result='Você aguardou e o clube prometeu uma atualização.';}
+  }
+  const setback=/fracassou|perdeu|polêmica cresceu|incomodou|caiu|fraude|punição|desgaste/i.test(result);
+  p.mental=clamp((p.mental??50)+(setback?-.25:.55),0,100);
+  S.eventHistory=S.eventHistory||[];S.eventHistory.push({season:S.season,id:e.id,title:e.title,choice,result});
+  S.news.unshift({season:S.season,text:`História da temporada: ${e.title}. ${result}`});
+  S.eventResult=result;S.stage='randomEventResult';render();
+}
+function continueAfterDecision(){S.stage=S.decisionNext||'play';render();}
+function continueAfterCareerEvent(){S.stage=S.decisionNext||'upgrade';render();}
+function evolvePlayer(q,perf){
+  const before=ovrFrom(q.attr,q.pos);
+  q.age++;
+  const a=q.age;
+  const ageF=a<=21?1.6:a<=24?1.2:a<=28?.8:a<=31?.2:a<=34?-.4:-.9;
+  const gapF=clamp((q.pot-before)/12,0,1.3);
+  const perfF=(perf-.5)*2;
+  const prio=PRIO[q.pos];
+  ATTRS_BY_POS[q.pos].forEach(k=>{
+    const isP=prio.includes(k);
+    let e;
+    const roleFactor=1+(q.roleBoost?.[k]||0)*.18;
+    if(ageF>=0)e=(ageF*gapF*(1+perfF*.6)*(isP?1.2:.8)*1.4+ageF*.15*(1+perfF*.3))*roleFactor;
+    else e=ageF*(1-perfF*.5)*(isP?.7:1);
+    const ch=Math.round(e+(Math.random()-.5)*1.5);
+    q.attr[k]=clamp(q.attr[k]+ch,30,99);
+  });
+  let potUp=false;
+  if(a<=25&&perf>=.8&&ovrFrom(q.attr,q.pos)>=q.pot-1&&q.pot<99){
+    q.pot=Math.min(99,q.pot+rnd(1,2));
+    potUp=true;
+  }
+  while(ovrFrom(q.attr,q.pos)>q.pot){
+    const k=MAIN[q.pos].reduce((x,y)=>q.attr[y]>q.attr[x]?y:x);
+    q.attr[k]--;
+  }
+  q.peak=Math.max(q.peak||0,ovrFrom(q.attr,q.pos));
+  return potUp;
+}
+function aiTransfers(){
+  const news=[];
+  const ids=S.teams.map((_,i)=>i).filter(i=>i!==me().team);
+  for(let n=0;n<6;n++){
+    const a=pick(ids),b=pick(ids);
+    if(a===b)continue;
+    const pa=S.teams[a].squad.map(id=>S.players[id]).filter(q=>q&&q.id!==S.meId&&!q.keep&&!q.loan);
+    if(!pa.length)continue;
+    const x=pick(pa);
+    const pb=S.teams[b].squad.map(id=>S.players[id]).filter(q=>q&&q.pos===x.pos&&q.id!==S.meId&&!q.keep&&!q.loan);
+    if(!pb.length)continue;
+    const y=pick(pb);
+    if(Math.abs(ovrFrom(x.attr,x.pos)-ovrFrom(y.attr,y.pos))>5)continue;
+    recordTransfer(x,S.teams[a].name,S.teams[b].name);
+    S.teams[a].squad=S.teams[a].squad.filter(id=>id!==x.id).concat(y.id);
+    S.teams[b].squad=S.teams[b].squad.filter(id=>id!==y.id).concat(x.id);
+    x.team=b;y.team=a;
+    news.push(`${x.name} foi para ${S.teams[b].name} em troca de ${y.name}`);
+  }
+  S.marketNews=news;
+  news.forEach(t=>S.news.unshift({season:S.season,text:t}));
+}
+function simulateClubWorldCup(){
+  if(LEAGUE_DEFS!==BRA_LEAGUE_DEFS)return null;
+  const candidates=[];
+  const add=id=>{if(id!=null&&!candidates.includes(id))candidates.push(id);};
+  add(S.cont?.find(c=>c.name==='CONMEBOL Libertadores')?.champion);
+  add(S.cont?.find(c=>c.name==='Copa Sul-Americana')?.champion);
+  add(S.brazilCup?.champion);
+  LEAGUE_DEFS.slice(0,4).forEach((_,li)=>add(sortedIdx(li)[0]));
+  (S.stateCups||[]).forEach(c=>add(c.champion));
+  S.teams.map((t,i)=>i).sort((a,b)=>S.teams[b].rating-S.teams[a].rating).forEach(add);
+  let pool=candidates.slice(0,8);
+  if(pool.length<8)return null;
+  const rounds=[];
+  while(pool.length>1){
+    const next=[];
+    for(let i=0;i<pool.length;i+=2){
+      const h=pool[i],a=pool[i+1];
+      if(a==null){next.push(h);continue;}
+      const label=pool.length===8?'Quartas do Mundial':pool.length===4?'Semifinal do Mundial':'Final do Mundial';
+      const res=playMatch(h,a,false,`Mundial de Clubes · ${label}`);
+      rounds.push(`${S.teams[h].name} ${res.gh} x ${res.ga} ${S.teams[a].name}`);
+      next.push(res.w);
+    }
+    pool=next;
+  }
+  const champion=pool[0];
+  S.clubWorldCup={season:S.season,champion,team:S.teams[champion].name,matches:rounds};
+  S.news.unshift({season:S.season,text:`${S.teams[champion].name} conquista o Mundial de Clubes.`});
+  S.teams[champion].squad.forEach(id=>{const q=S.players[id];if(q)q.c.titles=(q.c.titles||0)+1;});
+  return S.clubWorldCup;
+}
+
+function awardTier(name){
+  const n=String(name||'').toLowerCase();
+  if(/mundial|champions|liga dos campeões|libertadores|bola de ouro|the best/.test(n))return 'tier-legend';
+  if(/europa league|sul-americana|conference|jovem do ano|revelação/.test(n))return 'tier-diamond';
+  if(/artilheiro|chuteira|luvas|luva|melhor jogador|melhor jogador da temporada/.test(n))return 'tier-gold';
+  if(/copa|estadual|taça|melhor jovem|melhor goleiro/.test(n))return 'tier-silver';
+  if(/campeonato|liga nacional|brasileirão/.test(n))return 'tier-bronze';
+  return 'tier-gray';
+}
+function awardTierLabel(t){return ({'tier-gray':'Base','tier-bronze':'Bronze','tier-silver':'Prata','tier-gold':'Ouro','tier-elite':'Elite','tier-diamond':'Diamante','tier-legend':'Lendário'})[t]||'Conquista';}
+function awardSymbol(name){
+  const n=String(name||'').toLowerCase();
+  if(/luva|goleiro|muralha/.test(n))return '🧤';
+  if(/bola de ouro|the best|jovem|revelação/.test(n))return '🏅';
+  if(/artilheiro|chuteira|gol/.test(n))return '⚽';
+  if(/libertadores|sul-americana|brasil|estadual/.test(n))return '🏆';
+  return '🏆';
+}
+function trophySvg(name){
+  const n=String(name||'').toLowerCase();
+  if(/bola de ouro|the best|jovem|revelação/.test(n))return `<svg viewBox="0 0 120 120" role="img" aria-label="Troféu individual"><defs><linearGradient id="awardBall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--award-color)"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><circle cx="60" cy="45" r="29" fill="url(#awardBall)" stroke="var(--award-color)" stroke-width="3"/><path d="M60 18l7 18 19 1-15 12 5 19-16-11-16 11 5-19-15-12 19-1z" fill="#fff" opacity=".72"/><path d="M49 75h22v15H49zM39 91h42v10H39z" fill="var(--award-color)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M28 35l-15-8 2 26 18 8M92 35l15-8-2 26-18 8" fill="none" stroke="var(--award-color)" stroke-width="7" stroke-linecap="round"/></svg>`;
+  if(/luva|goleiro|muralha/.test(n))return `<svg viewBox="0 0 120 120" role="img" aria-label="Troféu de goleiro"><path d="M34 95l-7-31 3-34q2-8 8-5 5 2 4 10l1 13 3-33q2-8 8-6 6 1 5 9l-1 27 5-34q2-8 8-5 6 2 4 10l-4 33 8-24q4-8 9-3 4 4 1 11L79 82l-8 15z" fill="var(--award-color)" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linejoin="round"/><path d="M42 99h40v9H42z" fill="var(--award-color)"/></svg>`;
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Taça de campeão"><defs><linearGradient id="awardCup" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="var(--award-color)"/><stop offset="1" stop-color="#8c5d19"/></linearGradient></defs><path d="M38 14h44v15c0 25-8 39-22 43-14-4-22-18-22-43z" fill="url(#awardCup)" stroke="var(--award-color)" stroke-width="3"/><path d="M38 22H19v8c0 18 8 27 25 29M82 22h19v8c0 18-8 27-25 29" fill="none" stroke="var(--award-color)" stroke-width="8" stroke-linecap="round"/><path d="M53 70h14v18H53zM39 88h42v12H39zM31 101h58v9H31z" fill="url(#awardCup)" stroke="var(--award-color)" stroke-width="2"/><path d="M60 25l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#fff" opacity=".72"/></svg>`;
+}
+function trophyCard(name,meta='',tierOverride=null){
+  const tier=tierOverride||awardTier(name);
+  return `<div class="trophy-card ${tier}"><div class="trophy-mini">${trophySvg(name)}</div><div style="min-width:0;flex:1"><b>${esc(name)}</b>${meta?`<div class="muted">${esc(meta)}</div>`:''}</div><span class="tier-label">${awardTierLabel(tier)}</span></div>`;
+}
+function awardLiftScene(name){
+  const n=String(name||'').toLowerCase();
+  const prize=/bola de ouro|the best|jovem|revelação/.test(n)
+    ? `<g class="lift-prize"><circle cx="90" cy="31" r="17" fill="var(--award-color)" stroke="#fff" stroke-width="2"/><path d="M90 15l4 10 11 1-8 7 3 11-10-6-10 6 3-11-8-7 11-1z" fill="#fff" opacity=".8"/></g>`
+    : `<g class="lift-prize"><path d="M75 12h30v12c0 17-5 27-15 31-10-4-15-14-15-31z" fill="var(--award-color)" stroke="#fff" stroke-width="2"/><path d="M75 18H63v6c0 12 5 18 15 19M105 18h12v6c0 12-5 18-15 19" fill="none" stroke="var(--award-color)" stroke-width="5" stroke-linecap="round"/><path d="M84 55h12v10H84zM76 65h28v7H76z" fill="var(--award-color)"/></g>`;
+  return `<div class="award-lift-scene"><svg viewBox="0 0 180 170" role="img" aria-label="Jogador levantando o prêmio"><ellipse cx="90" cy="158" rx="54" ry="7" fill="#000" opacity=".25"/><circle cx="90" cy="91" r="17" fill="#c98f69" stroke="#704c39" stroke-width="2"/><path d="M74 87q1-20 17-20 17 0 18 20-8-8-18-8-10 0-17 8" fill="#202a25"/><path d="M61 157q1-45 29-48h0q29 3 29 48z" class="lift-body"/><g class="lift-arms" fill="none" stroke="#c98f69" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M67 120L51 93 66 66 78 54"/><path d="M113 120l16-27-15-27-12-12"/></g>${prize}<path d="M78 157l-5 10M102 157l5 10" stroke="#d8e5dc" stroke-width="9" stroke-linecap="round"/></svg></div>`;
+}
+function renderCelebration(){
+  const items=S.celebrationData||[];
+  const idx=clamp(S.celebrationIndex||0,0,Math.max(0,items.length-1));
+  const item=items[idx];
+  if(!item)return `<div class="sheet"><h1>Temporada concluída</h1><button class="primary" onclick="continueCelebration()">Ver resumo</button></div>`;
+  const titleCount=items.filter(x=>x.kind==='title').length;
+  const awardCount=items.filter(x=>x.kind==='award').length;
+  const art=awardLiftScene(item.name);
+  return `<div class="sheet" style="max-width:560px"><div class="award-sub" style="text-align:center">MR.CRAQUE · TEMPORADA ${S.season}</div><h1 style="text-align:center;margin-top:8px">${item.kind==='title'?'Você é campeão!':'Você foi premiado!'}</h1><p class="muted" style="text-align:center">Conquista ${idx+1} de ${items.length} · ${titleCount} título(s) · ${awardCount} prêmio(s) individual(is)</p><section class="award-hero ${awardTier(item.name)}"><div class="award-confetti">${Array.from({length:7},()=>'<i></i>').join('')}</div><div class="award-sub">${item.kind==='title'?'TÍTULO CONQUISTADO':'PRÊMIO INDIVIDUAL'}</div>${art}<h2>${esc(item.name)}</h2><div class="award-winner">${esc(me().name)}</div><p class="muted">${item.kind==='title'?'Uma conquista para a história do clube.':'Seu talento foi reconhecido entre os melhores da temporada.'}</p></section><div class="muted" style="text-align:center">${awardTierLabel(awardTier(item.name))} · Temporada ${S.season}</div><button class="primary" style="width:100%;margin-top:14px" onclick="continueCelebration()">${idx+1<items.length?'Próxima conquista':'Ver resumo da temporada'}</button></div>`;
+}
+function continueCelebration(){if((S.celebrationIndex||0)+1<(S.celebrationData||[]).length){S.celebrationIndex=(S.celebrationIndex||0)+1;}else{S.stage='report';}render();}
+
+function endSeason(){
+  if(LEAGUE_DEFS===BRA_LEAGUE_DEFS)simulateClubWorldCup();
+  closeBlock(false);
+  S.autoSim=false;
+  returnLoan();
+  const p=me(),mt=p.team,T=S.teams[mt],li=T.li,s=p.s;
+  const finalPos=sortedIdx(li).indexOf(mt)+1;
+  const titlesThis=[];
+  const leagueWinners=LEAGUE_DEFS.map((L,i)=>sortedIdx(i)[0]);
+  LEAGUE_DEFS.forEach((L,i)=>{
+    const tid=leagueWinners[i];
+    S.teams[tid].squad.forEach(id=>{const q=S.players[id];if(q)q.c.titles=(q.c.titles||0)+1;});
+    S.champs.push({season:S.season,league:L.name,team:S.teams[tid].name});
+    S.news.unshift({season:S.season,text:`${S.teams[tid].name} conquista o campeonato ${L.name}.`});
+  });
+  if(finalPos===1)titlesThis.push(`Campeonato ${LEAGUE_DEFS[li].name}`);
+  const contRes=S.cont.map(c=>{
+    let res;
+    if(c.champion===mt){res='campeão';titlesThis.push(c.name);}
+    else res=c.lost[mt]||'não se classificou';
+    return{name:c.name,res};
+  });
+  S.cont.forEach(c=>{
+    if(c.champion!=null){
+      S.contChamps.push({season:S.season,comp:c.name,team:S.teams[c.champion].name});
+      S.teams[c.champion].squad.forEach(id=>{const q=S.players[id];if(q)q.c.titles=(q.c.titles||0)+1;});
+      S.news.unshift({season:S.season,text:`${S.teams[c.champion].name} conquista a ${c.name}.`});
+    }
+  });
+  if(LEAGUE_DEFS===BRA_LEAGUE_DEFS){
+    const cups=[S.brazilCup,...(S.stateCups||[])].filter(Boolean);
+    cups.forEach(c=>{if(c.champion!=null){S.cupChamps.push({season:S.season,league:c.name,team:S.teams[c.champion].name});if(c.champion===mt)titlesThis.push(c.name);S.news.unshift({season:S.season,text:`${S.teams[c.champion].name} conquista ${c.name}.`});S.teams[c.champion].squad.forEach(id=>{const q=S.players[id];if(q)q.c.titles=(q.c.titles||0)+1;});}});
+    const myCont=S.cont.find(c=>c.champion===mt);if(myCont)titlesThis.push(myCont.name);
+  }else{
+    const cupWinners=(S.domesticCup||[]).filter(c=>c.champion!=null);
+    cupWinners.forEach(c=>{const team=S.teams[c.champion];if(c.champion===mt)titlesThis.push(c.name);S.cupChamps.push({season:S.season,league:c.name,team:team.name});team.squad.forEach(id=>{const q=S.players[id];if(q)q.c.titles=(q.c.titles||0)+1;});S.news.unshift({season:S.season,text:`${team.name} conquista ${c.name}.`});});
+  }
+  if(S.clubWorldCup?.champion===mt)titlesThis.push('Mundial de Clubes');
+  titlesThis.forEach(n=>S.titles.push({season:S.season,name:n}));
+  const natInfo=internationalBreak();
+  if(natInfo.champion){
+    titlesThis.push('Copa do Mundo (seleção)');
+    S.news.unshift({season:S.season,text:`A seleção de ${natInfo.nation} é campeã do mundo.`});
+  }
+  if(natInfo.convoked&&(p.c.nj||0)===0&&natInfo.j>0)S.news.unshift({season:S.season,text:`${p.name} é convocado pela primeira vez.`});
+  const rtMine=s.rn?Math.round(s.rt/s.rn*10)/10:null;
+  const cons=s.j?Math.round(s.cc/s.j*100):0;
+  const beforeOvr=ovr(),beforeAttr={...p.attr},beforePot=p.pot,beforeAge=p.age;
+  const beforeValue=valueOf(p);
+  const myPerf=perfScore(p);
+  addCareerAll();
+  Object.values(S.players).forEach(q=>{q.lastRt=q.s.rn?q.s.rt/q.s.rn:(q.lastRt??6);});
+  let potUp=false;
+  Object.values(S.players).forEach(q=>{
+    const up=evolvePlayer(q,perfScore(q));
+    if(q.id===S.meId)potUp=up;
+  });
+  const salaryBefore=p.contract?.salary||entrySalaryOf(p);
+  improveCareerSalary(p,myPerf,beforeOvr);
+  S.salaryHistory=S.salaryHistory||[];
+  if(p.contract?.salary>salaryBefore)S.salaryHistory.unshift({season:S.season,before:salaryBefore,after:p.contract.salary,percent:p.contract.lastRaise?.percent||0});
+  S.salaryHistory=S.salaryHistory.slice(0,12);
+  Object.values(S.players).forEach(q=>{q.ovrNow=ovrFrom(q.attr,q.pos);});
+  const awards=computeAwards();
+  S.lastAwards=awards;
+  awards.forEach(a=>{
+    if(a.award==='Bola de Ouro')S.news.unshift({season:S.season,text:`${a.name} conquista a Bola de Ouro.`});
+    if(a.award==='Rei das Américas')S.news.unshift({season:S.season,text:`${a.name} conquista o prêmio Rei das Américas.`});
+  });
+  const recordesMe=updateRecords();
+  Object.values(S.players).forEach(q=>{
+    if(q.id===S.meId)return;
+    q.contract.years--;
+    if(q.contract.years<=0)q.contract.years=rnd(2,4);
+    q.contract.salary=salaryOf(q);
+  });
+  p.contract.years=Math.max(0,p.contract.years-1);
+  Object.keys(S.players).forEach(k=>{
+    const q=S.players[k];
+    if(!q||q.id===S.meId||q.age<RETIRE_AGE||q.loan||q.keep)return;
+    if((q.peak||0)>=80)S.news.unshift({season:S.season,text:`${q.name} anuncia aposentadoria aos ${q.age} anos.`});
+    const t=S.teams[q.team];
+    t.squad=t.squad.filter(id=>id!==q.id).concat(genPlayer(q.pos,t.rating,q.team,rnd(18,21)));
+    delete S.players[k];
+  });
+  aiTransfers();
+  randomEvent();
+  S.topScorers=Object.values(S.players).filter(q=>q.s.j>0).sort((a,b)=>b.s.g-a.s.g||b.s.a-a.s.a).slice(0,5)
+    .map(q=>({name:q.name,team:S.teams[q.team].name,g:q.s.g,a:q.s.a}));
+  const moves=[];
+  LEAGUE_DEFS.forEach((L,i)=>sortedIdx(i).forEach((tid,pos)=>{
+    const t=S.teams[tid];
+    const before=t.lastPos??(pos+1);
+    moves.push({name:t.name,delta:before-(pos+1)});
+    t.lastPos=pos+1;
+  }));
+  S.risers=moves.sort((a,b)=>b.delta-a.delta).slice(0,3);
+  const up=[],down=[];
+  ATTRS_BY_POS[p.pos].forEach(k=>{
+    const d=p.attr[k]-beforeAttr[k];
+    if(d>0)up.push(`${ATTR_LABEL[k]} +${d}`);
+    else if(d<0)down.push(`${ATTR_LABEL[k]} ${d}`);
+  });
+  const retiredByAge=p.age>=RETIRE_AGE;
+  if(!retiredByAge){
+    S.teams.forEach((team,ti)=>{
+      if(Math.random()<.35){const pos=pick(POS),yid=genPlayer(pos,team.rating,ti,rnd(16,18));const youth=S.players[yid];youth.pot=clamp(ovrFrom(youth.attr,pos)+rnd(12,27),ovrFrom(youth.attr,pos),99);youth.morale=55;youth.fitness=90;S.academy.push({season:S.season,id:yid,team:team.name});}
+    });
+    S.academy=S.academy.slice(-100);
+  }
+  let summary=myPerf>=.7?'Temporada de destaque: produção e regularidade impulsionaram sua evolução.':myPerf>=.45?'Temporada sólida: evolução positiva dentro do seu potencial.':'Temporada abaixo do esperado: a evolução foi limitada.';
+  if(potUp)summary+=` Seu potencial subiu para ${p.pot}.`;
+  if(retiredByAge)summary+=' A idade avançada encerra a carreira.';
+  S.news=S.news.slice(0,40);
+  S.report={
+    season:S.season,pos:p.pos,team:T.name,league:LEAGUE_DEFS[li].name,finalPos,contRes,titlesThis,awards,
+    mine:{j:s.j,st:s.st,sb:s.sb,min:s.min,g:s.g,a:s.a,dr:s.dr,fk:s.fk,pen:s.pen,y:s.y,r:s.r,inj:s.inj,motm:s.motm,cons,rating:rtMine},
+    momentos:S.news.filter(n=>n.season===S.season&&n.text.includes(p.name)).map(n=>n.text),
+    recordes:recordesMe,
+    nat:natInfo,
+    contract:{years:p.contract.years,salary:p.contract.salary,value:valueOf(p),valueBefore:beforeValue},
+    pers:p.pers,
+    evo:{ovrBefore:beforeOvr,ovrAfter:ovr(),up,down,potAfter:p.pot,potUp,tierAfter:potTier(p.pot),
+      phaseBefore:phaseOf(beforeAge),phaseAfter:phaseOf(p.age),summary},
+    last:retiredByAge
+  };
+  S.celebrationData=[...titlesThis.map(name=>({kind:'title',name})),...awards.filter(a=>a.me).map(a=>({kind:'award',name:a.award}))];
+  S.celebrationIndex=0;
+  S.stage=S.celebrationData.length?'celebration':'report';
+}
+function upgrade(k){
+  const p=me();
+  p.attr[k]=clamp(p.attr[k]+2,30,99);p.fitness=clamp(p.fitness+5,20,100);p.morale=clamp(p.morale+3,0,100);
+  makeOffers();
+  if(S.offers.length){S.stage='transfer';render();}
+  else{if(advanceSeason())render();}
+}
+function makeOffers(){
+  const p=me(),mt=p.team,cur=S.teams[mt].rating,base=salaryOf(p);
+  S.offers=[];S.offersNote='';S.pendingOffer=null;
+  // Mercado aparece de vez em quando, nunca em todas as temporadas.
+  if(Math.random()>.36)return;
+  if(!p.agent||p.agent==='Agente independente')p.agent=pick(['Agência Horizonte','Elite Sports','Prime Football','Agência Mundial']);
+  const pool=S.teams.map((_,i)=>i).filter(i=>i!==mt);
+  const higher=pool.filter(i=>S.teams[i].rating>=cur-1);
+  let list=p.pers==='Humilde'?pool:p.pers==='Ambicioso'?higher:(higher.length?higher:pool);
+  if(!list.length)list=pool;
+  const t=pick(list);
+  S.offers=[{t,type:'transfer',years:rnd(2,5),note:S.teams[t].rating>cur?'projeto esportivo de alto nível':'oportunidade de titularidade',negotiated:false,
+    salary:Math.max(.1,Math.round(base*clamp(1+(S.teams[t].rating-cur)/100,.9,1.3)*(p.agent==='Elite Sports'?1.08:1)*10)/10)}];
+}
+
+function negotiate(i){
+  const o=S.offers[i],p=me();
+  o.negotiated=true;
+  if(Math.random()<(NEGO_CHANCE[p.pers]??.5)){
+    o.salary=Math.round(o.salary*1.2*10)/10;
+    o.note='o clube aceitou subir o salário';
+    S.offersNote='';
+  }else{
+    S.offers.splice(i,1);
+    S.offersNote='Proposta recusada: o clube não aceitou negociar.';
+  }
+  render();
+}
+function moveTo(nt){
+  const p=me(),old=S.teams[p.team];
+  recordTransfer(p,old.name,S.teams[nt].name);
+  old.squad=old.squad.filter(id=>id!==p.id);old.squad.push(genPlayer(p.pos,old.rating,p.team,rnd(18,21)));
+  S.teams[nt].squad=S.teams[nt].squad.concat(p.id);
+  p.team=nt;
+}
+function startLoan(nt){
+  const p=me(),parent=p.team;
+  const rep=genPlayer(p.pos,S.teams[parent].rating,parent,rnd(18,21));
+  S.players[rep].keep=true;
+  S.teams[parent].squad=S.teams[parent].squad.filter(id=>id!==p.id);S.teams[parent].squad.push(rep);
+  S.teams[nt].squad=S.teams[nt].squad.concat(p.id);
+  p.team=nt;
+  p.loan={parent,rep};
+}
+function returnLoan(){
+  const p=me();
+  if(!p.loan)return;
+  const {parent,rep}=p.loan;
+  const loanName=S.teams[p.team].name,parentName=S.teams[parent].name;
+  S.teams[p.team].squad=S.teams[p.team].squad.filter(id=>id!==p.id);
+  S.teams[parent].squad=S.teams[parent].squad.filter(id=>id!==rep).concat(p.id);
+  delete S.players[rep];
+  p.team=parent;
+  p.loan=null;
+  S.transfers.push({season:S.season,name:p.name,from:loanName,to:parentName,type:'Retorno de empréstimo',salary:0});
+}
+function acceptOffer(i){
+  const o=S.offers[i];if(!o)return;
+  S.pendingOffer={...o};S.stage='contract';render();
+}
+function signContract(){
+  const p=me(),o=S.pendingOffer;if(!o)return;
+  const from=S.teams[p.team].name,to=S.teams[o.t].name;
+  S.contractTransfer={from,to,team:o.t,salary:o.salary,years:o.years};
+  S.stage='jersey';render();
+}
+function eligibleShirts(){
+  const p=me(),ov=ovr();const max=ov>=90?99:ov>=80?50:ov>=70?30:20;
+  const target=S.pendingOffer?.t??p.team;const used=new Set(S.teams[target].squad.filter(id=>id!==p.id).map(id=>S.players[id]?.shirt).filter(Boolean));
+  return Array.from({length:max},(_,i)=>i+1).filter(n=>!used.has(n));
+}
+function finishSigning(){
+  const p=me(),c=S.contractTransfer;if(!c)return;
+  const from=S.teams[p.team].name;moveTo(c.team);p.contract={years:c.years,salary:c.salary,bonus:Math.round(c.salary*.08*10)/10};
+  S.transfers.push({season:S.season,name:p.name,from,to:c.to,type:'Transferência',salary:c.salary});
+  S.pendingOffer=null;S.contractTransfer=null;S.offers=[];
+  if(advanceSeason())render();
+}
+
+function renewContract(){
+  const p=me();
+  p.contract={years:rnd(2,4),salary:Math.round(Math.max(p.contract?.salary||entrySalaryOf(p),salaryOf(p)*.18)*1.18*1000)/1000,bonus:Math.round((p.contract?.salary||entrySalaryOf(p))*.08*1000)/1000};
+  const t=S.teams[p.team].name;
+  S.transfers.push({season:S.season,name:p.name,from:t,to:t,type:'Renovação',salary:p.contract.salary});
+  stay();
+}
+function applyBrazilPromotionRelegation(){
+  if(LEAGUE_DEFS!==BRA_LEAGUE_DEFS)return;
+  const moves=[],rankings=LEAGUE_DEFS.map((_,li)=>sortedIdx(li));
+  for(let li=0;li<3;li++){
+    const up=rankings[li+1].slice(0,4),down=rankings[li].slice(-4);
+    up.forEach(id=>{S.teams[id].li=li;moves.push(`${S.teams[id].name} sobe para ${LEAGUE_DEFS[li].name}`);});
+    down.forEach(id=>{S.teams[id].li=li+1;moves.push(`${S.teams[id].name} cai para ${LEAGUE_DEFS[li+1].name}`);});
+  }
+  moves.forEach(x=>S.news.unshift({season:S.season,text:x}));
+  S.promotionNews=moves;
+}
+function advanceSeason(){
+  applyBrazilPromotionRelegation();
+  S.season++;S.report=null;S.offers=[];S.offersNote='';
+  startSeason();
+  return true;
+}
+function stay(){if(advanceSeason())render();}
+function askRetire(){S.confirmRetire=true;render();}
+
+/* ====== Arquivo, Hall da Fama e migração ====== */
+function careerEntry(sv,interrupted){
+  const p=sv.players[sv.meId],T=sv.teams[p.team],c=p.c;
+  const titles=sv.titles.length;
+  return{
+    name:p.name,pos:p.pos,team:T.name,league:LEAGUE_DEFS[T.li].name,
+    seasons:sv.season,titles,awards:c.awards.length,goals:c.g,assists:c.a,dribbles:c.dr,
+    ovr:ovrFrom(p.attr,p.pos),pot:p.pot,age:p.age,
+    hall:!interrupted&&(titles>=1||c.awards.length>=1||c.g>=80),
+    interrupted,date:new Date().toLocaleDateString('pt-BR')
+  };
+}
+function finishCareer(){
+  if(S.stage==='play')addSeasonToCareer();
+  const arch=lsGet('mrcraque-arquivo')||[];
+  arch.push(careerEntry(S,false));
+  lsSet('mrcraque-arquivo',arch);
+  lsSet('mrcraque-atual',null);
+  view='menu';
+  render();
+}
+function isCompatible(sv){
+  return !!(sv&&(sv.version===3.2||sv.version===3.3)&&sv.players&&sv.teams&&sv.teams.length===(sv.mode==='br'?BRA_LEAGUE_DEFS.length:EURO_LEAGUE_DEFS.length)*20&&sv.cont!==undefined&&sv.news);
+}
+function archiveLegacy(sv){
+  try{
+    const arch=lsGet('mrcraque-arquivo')||[];
+    arch.push(careerEntry(sv,true));
+    lsSet('mrcraque-arquivo',arch);
+  }catch(e){}
+  lsSet('mrcraque-atual',null);
+}
+function migrate(sv){
+  sv.version=3.3;
+  Object.values(sv.players).forEach(p=>{
+    Object.keys(ATTR_LABEL).forEach(k=>{if(p.attr[k]==null)p.attr[k]=rnd(44,60);});
+    if(p.pot==null)p.pot=ovrFrom(p.attr,p.pos)+rnd(0,8);
+    if(!p.s)p.s=emptySeason();
+    SEASON_KEYS.forEach(k=>{if(p.s[k]==null)p.s[k]=0;});
+    if(!p.c)p.c=emptyCareer();
+    SEASON_KEYS.forEach(k=>{if(p.c[k]==null)p.c[k]=0;});
+    if(!p.c.awards)p.c.awards=[];
+    if(p.c.titles==null)p.c.titles=0;
+    if(p.peak==null)p.peak=ovrFrom(p.attr,p.pos);
+    if(p.ovrStart==null)p.ovrStart=ovrFrom(p.attr,p.pos);
+    if(p.ovrNow==null)p.ovrNow=ovrFrom(p.attr,p.pos);
+    if(!p.pers)p.pers=pick(PERS_LIST);
+    if(!p.nat)p.nat=pick(NATIONS);
+    if(p.inj==null)p.inj=0;
+    if(p.sus==null)p.sus=0;if(p.seasonBan==null)p.seasonBan=0;
+    if(p.yAcc==null)p.yAcc=0;
+    if(p.loan===undefined)p.loan=null;
+    if(p.keep===undefined)p.keep=false;
+    if(p.lastRt==null)p.lastRt=6;
+    if(p.fitness==null)p.fitness=85;if(p.morale==null)p.morale=60;if(p.shirt==null)p.shirt=rnd(1,99);if(p.captain==null)p.captain=false;if(p.appearances==null)p.appearances=p.s.j||0;if(p.cleanSheets==null)p.cleanSheets=0;if(p.sv==null)p.sv=0;if(p.goalsConceded==null)p.goalsConceded=0;if(p.agent==null)p.agent='Agente independente';
+    if(!p.contract)p.contract={years:2,salary:0};
+    if(!(p.contract.salary>0))p.contract.salary=p.id===sv.meId?entrySalaryOf(p,sv.teams):salaryOf(p,sv.teams);
+  });
+  if(sv.stage==='decision'||sv.stage==='decisionResult'){sv.stage='play';sv.currentEvent=null;}if(!sv.coach)sv.coach={name:'Treinador',trust:55,style:'Equilibrado'};if(!sv.tactics)sv.tactics='Equilibrado';if(!sv.training)sv.training='Equilibrado';if(sv.trainingUsed==null)sv.trainingUsed=0;if(!Array.isArray(sv.trainingAttrs))sv.trainingAttrs=[];Object.values(sv.players||{}).forEach(p=>{if(p.mental==null)p.mental=50;if(p.form==null)p.form=50;if(!Array.isArray(p.roles))p.roles=[];if(!p.roleBoost)p.roleBoost={};});if(sv.pressSeason==null)sv.pressSeason=0;if(sv.decisionSeason==null)sv.decisionSeason=0;if(!sv.decisionNext)sv.decisionNext='upgrade';if(sv.extraEarnings==null)sv.extraEarnings=0;if(sv.money==null)sv.money=0;if(!sv.decisionHistory)sv.decisionHistory=[];if(sv.eventSeason==null)sv.eventSeason=0;if(sv.currentEvent===undefined)sv.currentEvent=null;if(!sv.eventHistory)sv.eventHistory=[];if(!sv.academy)sv.academy=[];if(!sv.youthPromoted)sv.youthPromoted=[];if(sv.fanSupport==null)sv.fanSupport=55;if(!sv.pressChoices)sv.pressChoices=[];if(!sv.cupChamps)sv.cupChamps=[];if(!Array.isArray(sv.paidPeriods))sv.paidPeriods=[];if(!Array.isArray(sv.payments))sv.payments=[];if(!Array.isArray(sv.salaryHistory))sv.salaryHistory=[];if(!sv.rivalry||!sv.rivalry.length)sv.rivalry=[];
+  sv.teams.forEach((t,ti)=>{const count=t.squad.map(id=>sv.players[id]).filter(Boolean).length;while(t.squad.length<19){const pos=pick(POS);const id=sv.pid++;const base=clamp(t.rating+rnd(-12,4),42,82);const attr={};Object.keys(ATTR_LABEL).forEach(k=>attr[k]=clamp(base+(MAIN[pos].includes(k)?rnd(-4,4):-rnd(4,12)),30,99));const o=ovrFrom(attr,pos);sv.players[id]={id,name:`${pick(FIRST)} ${pick(LAST)}`,pos,attr,age:rnd(18,25),team:ti,nat:pick(NATIONS),pers:pick(PERS_LIST),pot:clamp(o+rnd(2,15),o,97),peak:o,contract:{years:2,salary:1},inj:0,sus:0,yAcc:0,loan:null,keep:false,lastRt:6,fitness:85,morale:60,shirt:rnd(1,99),captain:false,appearances:0,cleanSheets:0,saves:0,goalsConceded:0,agent:'Agente independente',s:emptySeason(),c:emptyCareer()};t.squad.push(id);}});
+  return sv;
+}
+
+/* ====== Navegação ====== */
+function goMenu(){view='menu';render();}
+function goCreate(){D={name:'',mode:'eu',pos:'Atacante',roles:[],li:0,nat:'Brasil',age:17,foot:'Direito'};view='create';render();}
+function goArchive(){view='archive';render();}
+function goRanking(){view='ranking';render();}
+function goRecords(){view='records';render();}
+function goWorld(){view='world';render();}
+function setDraft(k,v){D[k]=v;if(k==='pos')D.roles=[];render();}
+function toggleRole(role){D.roles=D.roles||[];if(D.roles.includes(role))D.roles=D.roles.filter(x=>x!==role);else if(D.roles.length<2)D.roles.push(role);render();}
+function setSel(i){S.selLeague=i;render();}
+function setTab(t){S.tab=t;render();}
+function continueSaved(){
+  const sv=lsGet('mrcraque-atual');
+  if(!sv||!sv.players)return;
+  if(!isCompatible(sv)){
+    archiveLegacy(sv);
+    menuNote='A carreira salva era de uma versão anterior e foi movida para o arquivo como interrompida.';
+    view='menu';render();
+    return;
+  }
+  LEAGUE_DEFS=sv.mode==='br'?BRA_LEAGUE_DEFS:EURO_LEAGUE_DEFS;
+  S=migrate({...newState(),...sv});
+  view='game';render();
+}
+function startCareer(){
+  try{ _startCareer(); }catch(e){ console.error(e); D.err='Erro ao criar a carreira: '+e.message; view='create'; render(); }
+}
+function _startCareer(){
+  D.err='';
+  const name=D.name.trim().replace(/[<>]/g,'').slice(0,28);
+  if(!name)return;
+  if(!Array.isArray(D.roles)||D.roles.length!==2){D.err='Escolha exatamente duas funções para sua posição.';view='create';render();return;}
+  const old=lsGet('mrcraque-atual');
+  if(old&&old.players&&old.meId!=null){
+    if(isCompatible(old)){
+      const arch=lsGet('mrcraque-arquivo')||[];
+      arch.push(careerEntry(migrate({...newState(),...old}),true));
+      lsSet('mrcraque-arquivo',arch);
+    }else{
+      archiveLegacy(old);
+    }
+  }
+  LEAGUE_DEFS=D.mode==='br'?BRA_LEAGUE_DEFS:EURO_LEAGUE_DEFS;
+  S=newState();S.mode=D.mode;
+  buildWorld();
+  const inLeague=S.teams.map((_,i)=>i).filter(i=>S.teams[i].li===D.li);
+  const mt=pick(inLeague);
+  const id=genPlayer(D.pos,S.teams[mt].rating,mt,D.age||17);
+  const p=S.players[id];
+  p.name=name;
+  p.nat=D.nat;
+  p.foot=D.foot||'Direito';
+  // Jogador começa com overall-base entre 50 e 55; funções dão os bônus especializados.
+  const base=rnd(48,51);
+  Object.keys(ATTR_LABEL).forEach(k=>{p.attr[k]=clamp(base+rnd(-2,2),35,99);});
+  p.roles=[...D.roles];p.roleBoost={};
+  p.roles.forEach(role=>{const data=ROLE_ARCHETYPES[p.pos][role];data.attrs.forEach(k=>{p.attr[k]=clamp((p.attr[k]||base)+5,0,99);p.roleBoost[k]=(p.roleBoost[k]||0)+1;});});
+  while(ovrFrom(p.attr,p.pos)>55){const k=MAIN[p.pos].filter(k=>!p.roleBoost[k]).sort((a,b)=>p.attr[b]-p.attr[a])[0]||MAIN[p.pos].sort((a,b)=>p.attr[b]-p.attr[a])[0];p.attr[k]--;}
+  while(ovrFrom(p.attr,p.pos)<50){const k=MAIN[p.pos].sort((a,b)=>p.attr[a]-p.attr[b])[0];p.attr[k]++;}
+  const o=ovrFrom(p.attr,p.pos);
+  p.pot=clamp(Math.max(rnd(78,95),o+3),o,99);p.peak=o;p.ovrStart=o;p.ovrNow=o;
+  p.contract={years:3,salary:0};
+  p.contract.salary=entrySalaryOf(p);
+  S.teams[mt].squad.push(id);
+  S.meId=id;
+  startSeason();
+  view='game';
+  render();
+}
+function askRetireNow(){finishCareer();}
+
+/* ====== Telas ====== */
+function renderMenu(){
+  const sv=lsGet('mrcraque-atual');
+  const arch=lsGet('mrcraque-arquivo')||[];
+  const note=menuNote;menuNote='';
+  return `
+  <div class="sec top" style="padding-top:18px">
+    <h1 class="brand">MR.CRAQUE <span style="color:var(--pitch)">3.3</span></h1>
+    <p class="muted" style="margin-top:12px">Sua carreira de futebol: elenco completo, treinos, escolhas, base, mercado e competições.</p>
+  </div>
+  ${note?`<p class="warn" style="margin-top:12px">${note}</p>`:''}
+  <div style="margin-top:18px">
+    <button class="primary big" onclick="goCreate()">Nova carreira</button>
+    ${sv&&sv.players?`<button class="big" onclick="continueSaved()">Continuar: ${esc(sv.players[sv.meId].name)}</button>`:''}
+    <button class="big" onclick="goArchive()">Carreiras antigas · ${arch.length}</button>
+  </div>`;
+}
+function renderCreate(){
+  return `
+  <div class="sec top" style="padding-top:14px">
+    <h1>Nova carreira</h1>
+    ${D.err?`<p class="warn" style="margin-bottom:10px">${D.err}</p>`:''}
+    <label for="pname">Nome do jogador</label>
+    <input id="pname" value="${esc(D.name)}" placeholder="Ex: Lucas Ferreira" oninput="D.name=this.value;document.getElementById('startBtn').disabled=!(this.value.trim()&&(D.roles||[]).length===2)">
+    <label>Posição</label>
+    <div class="chips">${POS.map(p=>`<button class="${p===D.pos?'on':''}" onclick="setDraft('pos','${p}')">${p}</button>`).join('')}</div>
+    <label>Escolha 2 funções para sua posição</label>
+    <p class="muted">Cada função escolhida concede +5 nos dois atributos indicados e facilita sua evolução nesses fundamentos.</p>
+    ${Object.entries(ROLE_ARCHETYPES[D.pos]||{}).map(([role,data])=>`<button style="width:100%;text-align:left;margin:4px 0" class="${(D.roles||[]).includes(role)?'on':''}" onclick="toggleRole('${role}')"><b>${role}</b><div class="muted">${data.desc}</div><div class="muted">+5 ${data.attrs.map(a=>ATTR_LABEL[a]||a).join(' · ')}</div></button>`).join('')}
+    <p class="muted">Selecionadas: ${(D.roles||[]).length}/2</p>
+    <label>Idade inicial</label>
+    <div class="chips">${[16,17,18,19].map(a=>`<button class="${a===D.age?'on':''}" onclick="setDraft('age',${a})">${a} anos</button>`).join('')}</div>
+    <label>Pé dominante</label>
+    <div class="chips">${['Direito','Esquerdo','Ambidestro'].map(f=>`<button class="${f===D.foot?'on':''}" onclick="setDraft('foot','${f}')">${f}</button>`).join('')}</div>
+    <label>Nacionalidade</label>
+    <div class="chips">${NATIONS.map(n=>`<button class="${n===D.nat?'on':''}" onclick="setDraft('nat','${n}')">${n}</button>`).join('')}</div>
+    <label>Versão do futebol</label>
+    <div class="chips"><button class="${D.mode==='eu'?'on':''}" onclick="D.mode='eu';D.li=0;render()">Europa</button><button class="${D.mode==='br'?'on':''}" onclick="D.mode='br';D.li=0;render()">Brasil</button></div>
+    <label>${D.mode==='br'?'Divisão para começar':'Liga para começar'}</label>
+    <div class="chips">${(D.mode==='br'?BRA_LEAGUE_DEFS:EURO_LEAGUE_DEFS).map((L,i)=>`<button class="${i===D.li?'on':''}" onclick="setDraft('li',${i})">${L.name}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:12px">Seu clube será sorteado entre 20 times. ${D.mode==='br'?'No Brasil, a carreira inclui divisões nacionais, Copa do Brasil, estaduais, Libertadores e Sul-Americana.':'Na Europa, a carreira inclui ligas nacionais, copas e torneios continentais.'} Potencial e personalidade são sorteados.</p>
+    <button id="startBtn" class="primary" style="width:100%;margin-top:18px" ${D.name.trim()&&(D.roles||[]).length===2?'':'disabled'} onclick="startCareer()">Começar carreira</button>
+    <button style="width:100%;margin-top:10px" onclick="goMenu()">Voltar</button>
+  </div>`;
+}
+function renderArchive(){
+  const arch=lsGet('mrcraque-arquivo')||[];
+  const card=a=>`
+    <div class="opt" style="display:block">
+      <div class="row"><b style="font-family:'Barlow Condensed',sans-serif;font-size:24px">${a.name}</b>${a.hall?'<span class="tag">Hall da Fama</span>':''}${a.interrupted?'<span class="muted">interrompida</span>':''}</div>
+      <span class="muted">${a.pos} · ${a.team}</span>
+      <div class="muted">${a.league} · ${a.seasons} temporadas · ${a.titles} títulos · ${a.awards} prêmios individuais</div>
+      <div class="muted">${a.goals} gols · ${a.assists} assistências · ${a.dribbles} dribles · overall final ${a.ovr} · ${potTier(a.pot)}</div>
+    </div>`;
+  const hall=arch.filter(a=>a.hall).reverse();
+  const others=arch.filter(a=>!a.hall).reverse();
+  return `
+  <div class="sec top" style="padding-top:14px">
+    <button onclick="goMenu()" style="margin-bottom:12px">← Menu</button>
+    <h1>Hall da Fama</h1>
+    <p class="muted">Carreiras com títulos, prêmios individuais ou mais de 80 gols.</p>
+    ${hall.map(card).join('')||'<p class="muted" style="margin-top:10px">Nenhuma lenda registrada ainda.</p>'}
+  </div>
+  <div class="sec">
+    <h2>Carreiras antigas</h2>
+    ${others.map(card).join('')||'<p class="muted">Nenhuma carreira finalizada ainda.</p>'}
+  </div>`;
+}
+function guardGame(){
+  if(S.teams&&S.teams.length)return S;
+  return lsGet('mrcraque-atual');
+}
+function renderRanking(){
+  const g=guardGame();
+  if(!g||!g.players)return `<div class="sec top"><button onclick="goMenu()">← Menu</button><h1 style="margin-top:12px">Ranking</h1><p class="muted">Comece uma carreira para ver o ranking.</p></div>`;
+  const all=Object.values(g.players);
+  const list=(title,crit,arr,fmt)=>`
+    <div class="sec"><h2>${title}</h2><p class="muted" style="margin-bottom:6px">${crit}</p>
+      ${arr.slice(0,10).map((q,i)=>`<div class="opt"><div><span class="muted">${i+1}.</span> <b>${q.name}</b><div class="muted">${q.pos} · ${g.teams[q.team].name} · ${q.age} anos</div></div><b style="font-family:'Barlow Condensed',sans-serif;font-size:22px">${fmt(q)}</b></div>`).join('')}
+    </div>`;
+  const ovrOf=q=>ovrFrom(q.attr,q.pos);
+  return `
+  <div class="sec top" style="padding-top:14px">
+    <button onclick="goMenu()" style="margin-bottom:12px">← Menu</button>
+    <h1>Ranking MR.CRAQUE</h1>
+    <p class="muted">Critérios objetivos, atualizados a cada temporada.</p>
+  </div>
+  ${list('Melhores do mundo','Maior overall atual',[...all].sort((a,b)=>ovrOf(b)-ovrOf(a)),ovrOf)}
+  ${list('Jovens promessas','Até 23 anos, maior potencial',all.filter(q=>q.age<=23).sort((a,b)=>b.pot-a.pot),q=>q.pot)}
+  ${list('Artilheiros','Gols na temporada atual',all.filter(q=>q.s.j>0).sort((a,b)=>b.s.g-a.s.g),q=>q.s.g)}
+  ${list('Assistentes','Assistências na temporada atual',all.filter(q=>q.s.j>0).sort((a,b)=>b.s.a-a.s.a),q=>q.s.a)}
+  ${list('Maior potencial','Potencial máximo, qualquer idade',[...all].sort((a,b)=>b.pot-a.pot),q=>q.pot)}
+  ${list('Mais valiosos','Valor de mercado atual (€ mi)',[...all].sort((a,b)=>valueOf(b,g.teams)-valueOf(a,g.teams)),q=>'€ '+valueOf(q,g.teams))}`;
+}
+function renderRecords(){
+  const R=lsGet('mrcraque-recordes')||{};
+  const row=(label,r,fmt)=>r?`<div class="opt" style="display:block"><span class="muted">${label}</span><div class="row"><b>${r.name}</b><b style="font-family:'Barlow Condensed',sans-serif;font-size:24px">${fmt(r)}</b></div><div class="muted">${r.team||''} ${r.season?'· temporada '+r.season:''}</div></div>`:'';
+  const young=Object.keys(R).filter(k=>k.startsWith('jovem:')).map(k=>row(`Mais jovem a conquistar ${k.slice(6)}`,{...R[k],team:R[k].team},r=>`${r.age} anos`)).join('');
+  return `
+  <div class="sec top" style="padding-top:14px">
+    <button onclick="goMenu()" style="margin-bottom:12px">← Menu</button>
+    <h1>Recordes</h1>
+    <p class="muted">Recordes são preservados mesmo depois do fim das carreiras.</p>
+  </div>
+  <div class="sec">
+    ${row('Maior artilheiro da história (gols na carreira)',R.artilheiro,r=>r.v+' gols')}
+    ${row('Mais assistências na carreira',R.assistencias,r=>r.v)}
+    ${row('Mais gols em uma temporada',R.golsTemporada,r=>r.v)}
+    ${row('Mais Bolas de Ouro',R.bolas,r=>r.v)}
+    ${row('Mais títulos',R.titulos,r=>r.v)}
+    ${row('Mais jogos disputados',R.jogos,r=>r.v)}
+    ${row('Maior overall alcançado',R.overall,r=>r.v)}
+    ${row('Maior transferência',R.bigTransfer?{...R.bigTransfer,team:R.bigTransfer.from+' → '+R.bigTransfer.to}:null,r=>'€ '+r.v+' mi')}
+    ${young}
+    ${!Object.keys(R).length?'<p class="muted">Nenhum recorde registrado ainda.</p>':''}
+  </div>`;
+}
+function renderWorld(){
+  const g=guardGame();
+  const news=(g&&g.news)||[];
+  const champs=(g&&g.champs)||[];
+  const contC=(g&&g.contChamps)||[];
+  const cups=(g&&g.cupChamps)||[];
+  const nat=(g&&g.natWinners)||[];
+  const top=(g&&g.topScorers)||[];
+  const risers=(g&&g.risers)||[];
+  const mk=(g&&g.marketNews)||[];
+  const youngPromise=g?Object.values(g.players).filter(q=>q.age<=23).sort((a,b)=>b.pot-a.pot).slice(0,5):[];
+  return `
+  <div class="sec top" style="padding-top:14px">
+    <button onclick="goMenu()" style="margin-bottom:12px">← Menu</button>
+    <h1>Mundo MR.CRAQUE</h1>
+    <p class="muted">O mundo continua evoluindo enquanto você joga.</p>
+  </div>
+  <div class="sec"><h2>Notícias</h2>
+    ${news.slice(0,15).map(n=>`<div class="log"><span class="muted">T${n.season} · </span>${n.text}</div>`).join('')||'<p class="muted">Nenhuma notícia ainda.</p>'}
+  </div>
+  <div class="sec"><h2>Campeões de liga</h2>
+    ${champs.slice(-12).reverse().map(c=>`<div class="opt"><span class="muted">T${c.season} · ${c.league}</span><b>${c.team}</b></div>`).join('')||'<p class="muted">Nenhum campeonato concluído.</p>'}
+  </div>
+  <div class="sec"><h2>Copas nacionais</h2>${cups.slice(-12).reverse().map(c=>`<div class="opt"><span class="muted">T${c.season} · ${c.league}</span><b>${c.team}</b></div>`).join('')||'<p class="muted">Nenhuma copa concluída.</p>'}</div>
+  <div class="sec"><h2>Campeões europeus e mundiais</h2>
+    ${contC.slice(-9).reverse().map(c=>`<div class="opt"><span class="muted">T${c.season} · ${c.comp}</span><b>${c.team}</b></div>`).join('')}
+    ${nat.slice(-5).reverse().map(n=>`<div class="opt"><span class="muted">T${n.season} · ${n.copa}</span><b>Seleção de ${n.nation}</b></div>`).join('')}
+    ${!contC.length&&!nat.length?'<p class="muted">Nenhum campeão ainda.</p>':''}
+  </div>
+  <div class="sec"><h2>Artilheiros da última temporada</h2>
+    ${top.map((t,i)=>`<div class="opt"><div><span class="muted">${i+1}.</span> <b>${t.name}</b><div class="muted">${t.team}</div></div><b>${t.g} gols</b></div>`).join('')||'<p class="muted">Sem dados ainda.</p>'}
+  </div>
+  <div class="sec"><h2>Clubes em ascensão</h2>
+    ${risers.map(t=>`<div class="opt"><b>${t.name}</b><span class="muted">${t.delta>0?'subiu '+t.delta+' posições':'sem subida'}</span></div>`).join('')||'<p class="muted">Sem dados ainda.</p>'}
+  </div>
+  <div class="sec"><h2>Promessas em destaque</h2>
+    ${youngPromise.map(q=>`<div class="opt"><div><b>${q.name}</b><div class="muted">${q.age} anos · ${g.teams[q.team].name}</div></div><b>${potTier(q.pot)}</b></div>`).join('')||'<p class="muted">Sem dados ainda.</p>'}
+  </div>
+  <div class="sec"><h2>Notícias do mercado</h2>
+    ${mk.map(n=>`<div class="log">${n}</div>`).join('')||'<p class="muted">Sem movimentações na última temporada.</p>'}
+  </div>`;
+}
+
+function renderCareerWorld(){
+  const news=(S.news||[]).slice(0,12), champs=(S.champs||[]).slice(-10).reverse(), cups=(S.cupChamps||[]).slice(-10).reverse(), nat=(S.natWinners||[]).slice(-8).reverse();
+  const top=(S.topScorers||[]).slice(0,5), mk=(S.marketNews||[]).slice(0,12);
+  const prospects=Object.values(S.players||{}).filter(q=>q.age<=23).sort((a,b)=>b.pot-a.pot).slice(0,5);
+  return `<div class="sec"><h2>Resumo desta carreira</h2><p class="muted">Este mundo pertence somente a ${esc(me().name)}. Notícias, títulos, mercado e objetivos são salvos nesta carreira.</p><div class="grid2"><div class="stat"><b>${me().c.j+me().s.j}</b><span>jogos na carreira</span></div><div class="stat"><b>${me().c.g+me().s.g}</b><span>gols na carreira</span></div><div class="stat"><b>${me().c.a+me().s.a}</b><span>assistências</span></div><div class="stat"><b>${me().c.titles||0}</b><span>títulos</span></div></div></div>
+  <div class="sec"><h2>Notícias do mundo</h2>${news.map(n=>`<div class="log"><span class="muted">T${n.season} · </span>${esc(n.text)}</div>`).join('')||'<p class="muted">Nenhuma notícia ainda.</p>'}</div>
+  <div class="sec"><h2>Campeões de liga</h2>${champs.map(c=>`<div class="opt"><span class="muted">T${c.season} · ${esc(c.league)}</span><b>${esc(c.team)}</b></div>`).join('')||'<p class="muted">Nenhum campeão ainda.</p>'}</div>
+  <div class="sec"><h2>Copas e títulos internacionais</h2>${cups.map(c=>`<div class="opt"><span class="muted">T${c.season} · ${esc(c.league||'Copa')}</span><b>${esc(c.team)}</b></div>`).join('')}${nat.map(n=>`<div class="opt"><span class="muted">T${n.season} · ${esc(n.copa||'Competição')}</span><b>Seleção de ${esc(n.nation)}</b></div>`).join('')}${!cups.length&&!nat.length?'<p class="muted">Nenhum título registrado.</p>':''}</div>
+  <div class="sec"><h2>Artilheiros em destaque</h2>${top.map((t,i)=>`<div class="opt"><b>${i+1}. ${esc(t.name)}</b><span>${t.g} gols · ${esc(t.team)}</span></div>`).join('')||'<p class="muted">Sem dados ainda.</p>'}</div>
+  <div class="sec"><h2>Jovens promessas</h2>${prospects.map(q=>`<div class="opt"><div><b>${esc(q.name)}</b><div class="muted">${q.age} anos · ${esc(S.teams[q.team].name)}</div></div><b>${potTier(q.pot)}</b></div>`).join('')||'<p class="muted">Sem dados ainda.</p>'}</div>
+  <div class="sec"><h2>Notícias do mercado</h2>${mk.map(n=>`<div class="log">${esc(n)}</div>`).join('')||'<p class="muted">Sem movimentações.</p>'}</div>`;
+}
+
+function sumCareer(p){
+  if(S.stage!=='play')return p.c;
+  const o={};
+  SEASON_KEYS.forEach(k=>{o[k]=p.c[k]+p.s[k];});
+  return o;
+}
+function coreStatValues(p){
+  const a=p.attr||{};
+  const mean=keys=>Math.round(keys.reduce((sum,k)=>sum+(a[k]||0),0)/keys.length);
+  return {'Físico':mean(['fis','vel']),'Inteligência':mean(['pas','def','pst']),'Controle':mean(['dri','pas']),'Chute':mean(['fin']),'Magia':mean(['dri','pas','fin'])};
+}
+
+function renderGame(){
+  const p=me(),T=S.teams[p.team],L=LEAGUE_DEFS[T.li];
+  const tabs=`<div class="tabs">
+    <button class="${S.tab==='temporada'?'on':''}" onclick="setTab('temporada')">Temporada</button>
+    <button class="${S.tab==='tabelas'?'on':''}" onclick="setTab('tabelas')">Tabelas</button>
+    <button class="${S.tab==='mercado'?'on':''}" onclick="setTab('mercado')">Mercado</button>
+    <button class="${S.tab==='trofeus'?'on':''}" onclick="setTab('trofeus')">Troféus</button>
+    <button class="${S.tab==='mundo'?'on':''}" onclick="setTab('mundo')">Mundo MR.CRAQUE</button>
+    <button class="${S.tab==='elenco'?'on':''}" onclick="setTab('elenco')">Elenco</button>
+    <button class="${S.tab==='gestao'?'on':''}" onclick="setTab('gestao')">Gestão</button></div>`;
+  const busy=S.stage!=='play'||S.round>=ROUNDS;
+  let body='';
+  if(S.tab==='temporada'){
+    const s=p.s,cr=sumCareer(p);
+    const status=[p.inj>0?`lesionado, volta em ${p.inj} rodada(s)`:'',p.seasonBan===S.season?'suspenso nesta temporada':(p.sus>0?`suspenso por ${p.sus} jogo(s)`: '')].filter(Boolean).join(' · ');
+    const avg=o=>o.rn?(Math.round(o.rt/o.rn*10)/10).toFixed(1):'—';
+    const pctc=o=>o.j?Math.round(o.cc/o.j*100)+'%':'—';
+    const rows=[
+      ['Jogos',s.j,cr.j],['Como titular',s.st,cr.st],['Como reserva',s.sb,cr.sb],['Minutos',s.min,cr.min],
+      ['Gols',s.g,cr.g],['Assistências',s.a,cr.a],['Dribles',s.dr,cr.dr],['Gols de falta',s.fk,cr.fk],
+      ['Pênaltis convertidos',s.pen,cr.pen],['Cartões amarelos',s.y,cr.y],['Cartões vermelhos',s.r,cr.r],
+      ['Lesões',s.inj,cr.inj],['Melhor em campo',s.motm,cr.motm],['Nota média',avg(s),avg(cr)],
+      ['Defesas do goleiro',s.sv,cr.sv],['Jogos sem sofrer gols',s.cs,cr.cs],['Gols sofridos',s.conceded,cr.conceded],['Consistência defensiva',pctc(s),pctc(cr)],['Seleção: jogos / gols / assistências',`${s.nj} / ${s.ng} / ${s.na}`,`${cr.nj} / ${cr.ng} / ${cr.na}`]
+    ].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+    body=`
+    <div class="sec">
+      <div class="row"><span class="muted">Período ${periodNumber()} de ${TOTAL_BLOCKS}</span><span class="muted">${phaseText()}</span></div>
+      <div class="bar" style="margin:8px 0 14px"><i style="width:${S.round/ROUNDS*100}%"></i></div>
+      ${status?`<p class="warn" style="margin-bottom:8px">${status}</p>`:''}
+      <div class="opt" style="display:block;margin:10px 0"><div class="row"><b>Carteira do jogador</b><b>${moneyText(S.money||0)}</b></div><div class="muted">Salário por período: ${moneyText(periodSalary())} · contrato: ${annualSalaryText(p.contract.salary)} · ${S.lastPayment?`último depósito: ${moneyText(S.lastPayment.amount)}`:'primeiro pagamento pendente'}</div>${p.contract.lastRaise?`<div class="salary-up">↗ Último reajuste: +${p.contract.lastRaise.percent}%</div>`:''}${(S.payments||[]).slice(0,3).map(x=>`<div class="muted">Temporada ${x.season}, período ${x.period}: +${moneyText(x.amount)}</div>`).join('')}</div>
+      <p>Próximo jogo: <b>${nextMatchText()}</b></p>
+      <p class="muted">Cada período reúne partidas do campeonato nacional e, conforme o calendário, copas e torneios continentais. O salário é depositado ao fechar o período.</p>
+      <div style="margin-top:14px"><button class="primary" style="width:100%" ${busy?'disabled':''} onclick="playPeriod()">Simular próximo período (${nextPeriodEnd()-S.round} rodadas)</button></div>
+    </div>
+    <div class="sec"><h2>Treino obrigatório do período</h2>
+      <p class="muted">É obrigatório concluir um treino antes de avançar cada período. Escolha um dos cinco focos; depois de treinar, o botão de simulação será liberado.</p>
+      ${['Físico','Inteligência','Controle','Chute','Magia'].map(name=>{const done=(S.trainingUsed||0)>=1;return `<div class="opt"><div><b>${name}</b><div class="muted">${done?`Treino concluído: ${(S.trainingAttrs||[]).slice(-1)[0]||name}`:'Disponível agora'}</div></div><button ${done?'disabled':''} onclick="trainNow('${name}')">${done?'Concluído':'Treinar'}</button></div>`;}).join('')}
+      <p class="muted" style="margin-top:8px">O treino fortalece os atributos ligados ao foco escolhido. Um novo treino será liberado no próximo período.</p>
+    </div>
+    <div class="sec"><h2>Desenvolvimento do jogador</h2>
+      <div class="attr"><span class="n">Forma</span><div class="bar"><i style="width:${Math.round(p.form??50)}%"></i></div><b>${Math.round(p.form??50)}</b></div>
+      <div class="attr"><span class="n">Mental</span><div class="bar"><i style="width:${p.mental??50}%"></i></div><b>${Math.round(p.mental??50)}</b></div>
+      <p class="muted">O Mental cresce com experiência e boas decisões; forma recente influencia a chance de ser titular.</p>
+      <div class="opt"><span>Confiança do treinador</span><b>${Math.round(S.coach.trust)}/100</b></div><div class="bar"><i style="width:${S.coach.trust}%"></i></div>
+    </div>
+    <div class="sec"><h2>Objetivo do período</h2>${S.objective?`<p><b>${esc(S.objective.label)}</b></p><p class="muted">Progresso: ${Math.max(0,(p.s[S.objective.type]||0)-(S.objective.base||0))}/${S.objective.target} ${S.objective.done?(S.objective.success?'· Concluído':'· Encerrado'):''}</p>`:'<p class="muted">O próximo objetivo aparece no início do período.</p>'}${S.objectiveResult?`<p class="muted">${esc(S.objectiveResult)}</p>`:''}</div>
+    <div class="sec"><h2>Estatísticas</h2>
+      <div class="scroll"><table><tr><th>Item</th><th>Temporada</th><th>Carreira</th></tr>${rows}</table></div>
+    </div>
+    <div class="sec"><h2>Períodos da temporada</h2>
+      ${S.blocks.length?S.blocks.map(b=>`<div class="opt" style="display:block"><div class="row"><b>Rodadas ${b.from} a ${b.to}</b>${b.avg!=null?`<span class="muted">nota média ${b.avg.toFixed(1)}</span>`:''}</div><div class="muted">${b.g} gol(s) · ${b.a} assistência(s) · ${b.dr} drible(s) · ${b.cons}% de consistência</div></div>`).join(''):'<p class="muted">Os períodos são divididos em 6 rodadas da liga.</p>'}
+    </div>
+    <div class="sec"><h2>Últimos jogos</h2>
+      ${S.log.length?S.log.map(x=>`<div class="log">${x}</div>`).join(''):'<div class="muted">Nenhum jogo ainda. Comece jogando a primeira rodada.</div>'}
+    </div>
+    <div class="sec">
+      ${S.confirmRetire
+        ?`<p class="muted" style="margin-bottom:10px">A carreira será salva no arquivo e não poderá ser retomada.</p><button onclick="askRetireNow()">Confirmar aposentadoria</button>`
+        :`<button onclick="askRetire()">Aposentar-se</button>`}
+    </div>`;
+  }else if(S.tab==='tabelas'){
+    const rows=sortedIdx(S.selLeague).map((t,i)=>{const X=S.teams[t];return `<tr class="${t===p.team?'me':''}"><td>${i+1}</td><td>${X.name}</td><td>${X.W+X.D+X.Lo}</td><td>${X.W}</td><td>${X.D}</td><td>${X.Lo}</td><td>${X.GF-X.GA}</td><td><b>${X.P}</b></td></tr>`;}).join('');
+    const cont=S.cont?S.cont.map(c=>{
+      const st=c.champion!=null?`campeão: ${S.teams[c.champion].name}`:S.round<LEAGUE_ROUNDS?'calendário continental em andamento':phaseText();
+      const alive=c.teams.filter(t=>c.lost[t]==null).length;
+      return `<div class="opt" style="display:block"><b>${c.name}</b><div class="muted">${st} · ${alive} clubes na disputa</div></div>`;
+    }).join(''):'<p class="muted">As competições europeias começam depois da 38ª rodada.</p>';
+    body=`
+    <div class="sec"><div class="chips">${LEAGUE_DEFS.map((X,i)=>`<button class="${i===S.selLeague?'on':''}" onclick="setSel(${i})">${X.name}</button>`).join('')}</div></div>
+    <div class="sec"><h2>${LEAGUE_DEFS[S.selLeague].name} · ${LEAGUE_DEFS[S.selLeague].country}</h2>
+      <div class="scroll"><table><tr><th>#</th><th>Clube</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Pts</th></tr>${rows}</table></div>
+    </div>
+    <div class="sec"><h2>${S.mode==='br'?'Competições continentais':'Competições europeias'}</h2>${cont}</div>${S.mode==='br'?`<div class="sec"><h2>Copas nacionais e estaduais</h2><p class="muted">Copa do Brasil e campeonatos estaduais acontecem em fases distribuídas ao longo do calendário.</p>${S.brazilCup?`<div class="opt"><b>Copa do Brasil</b><span class="muted">${S.brazilCup.done?`campeão: ${S.teams[S.brazilCup.champion].name}`:`fase ${S.brazilCup.round+1}`}</span></div>`:''}${(S.stateCups||[]).map(c=>`<div class="opt"><b>${c.name}</b><span class="muted">${c.done?`campeão: ${S.teams[c.champion].name}`:`fase ${c.round+1}`}</span></div>`).join('')}${S.clubWorldCup?`<div class="opt"><b>Mundial de Clubes</b><span class="muted">campeão: ${S.clubWorldCup.team}</span></div>`:''}</div>`:''}`;
+  }else if(S.tab==='mercado'){
+    body=renderMarket();
+  }else if(S.tab==='elenco'){
+    body=renderSquad();
+  }else if(S.tab==='gestao'){
+    body=renderManagement();
+  }else if(S.tab==='mundo'){
+    body=renderCareerWorld();
+  }else{
+    const titles=S.titles.length?S.titles.map(t=>trophyCard(t.name,`Temporada ${t.season}`)).join(''):'<p class="muted">Nenhum título de clube ainda.</p>';
+    const cups=(S.cupChamps||[]).filter(t=>t.team===S.teams[p.team].name);
+    const nat=S.natTitles.length?S.natTitles.map(t=>`<div class="opt"><span class="muted">Temporada ${t.season}</span><b>${t.name} · ${t.nation}</b></div>`).join(''):'<p class="muted">Nenhum título com a seleção ainda.</p>';
+    const allowedAwards=['Bola de Ouro','The Best','Luva de Ouro','Golden Boy','Chuteira de Ouro','Rei das Américas'];const visibleAwards=(p.c.awards||[]).filter(a=>allowedAwards.includes(a.split(' · temporada ')[0]));const awards=visibleAwards.length?visibleAwards.map(a=>{const parts=a.split(' · temporada ');return trophyCard(parts[0],parts[1]?`Temporada ${parts[1]}`:'Prêmio individual');}).join(''):'<p class="muted">Nenhum prêmio individual ainda.</p>';
+    body=`
+    <div class="sec"><h2>Galeria de conquistas</h2><p class="muted">Cada taça guarda a temporada em que você entrou para a história.</p>${titles}</div>
+    <div class="sec"><h2>Copas nacionais conquistadas</h2>${cups.map(t=>`<div class="opt"><span class="muted">Temporada ${t.season}</span><b>${t.league}</b></div>`).join('')||'<p class="muted">Nenhuma copa nacional ainda.</p>'}</div>
+    <div class="sec"><h2>Títulos internacionais</h2>${nat}</div>
+    <div class="sec"><h2>Prêmios individuais</h2>${awards}</div>`;
+  }
+  return `
+  <div class="sec top" style="padding-top:12px">
+    <div class="row">
+      <div>
+        <h1>${esc(p.name)}</h1>
+        <div class="muted">${p.pos} · ${p.age} anos · ${phaseOf(p.age)} · ${p.nat} · pé ${p.foot||'direito'}</div>
+        <div style="margin-top:6px"><b>${T.name}</b> <span class="muted">· ${L.name}${p.loan?' (emprestado)':''}</span></div>
+        <div style="margin-top:8px"><span class="tag">${potTier(p.pot)}</span><span class="tag">${p.pers}</span>${(p.roles||[]).map(r=>`<span class="tag">${esc(r)}</span>`).join('')}</div>
+        <div class="muted">valor de mercado € ${valueOf(p)} mi · moral ${p.morale??60}/100 · condição ${p.fitness??85}/100</div>
+      </div>
+      <div><div class="ovr">${ovr()}</div><div class="ovr-lbl">overall</div></div>
+    </div>
+    <div class="muted" style="margin-top:12px">Temporada ${S.season} · ${phaseText()}</div>
+    ${S.err?`<p class="warn" style="margin-top:8px">${esc(S.err)}</p>`:''}${S.saveWarning?`<p class="warn">${esc(S.saveWarning)}</p>`:''}
+    ${tabs}
+  </div>
+  ${body}${renderRankingSection()}`;
+}
+function renderRankingSection(){
+  const all=Object.values(S.players);
+  const ovrOf=q=>ovrFrom(q.attr,q.pos);
+  const list=(title,crit,arr,fmt)=>`<details style="border-top:1px solid var(--chalk);padding:12px 0"><summary style="cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:600">${title}</summary><p class="muted" style="margin:6px 0">${crit}</p>${arr.slice(0,10).map((q,i)=>`<div class="opt"><div><span class="muted">${i+1}.</span> <b>${q.name}</b><div class="muted">${q.pos} · ${S.teams[q.team].name} · ${q.age} anos</div></div><b style="font-family:'Barlow Condensed',sans-serif;font-size:20px">${fmt(q)}</b></div>`).join('')}</details>`;
+  return `<div class="sec top"><h2>Ranking MR.CRAQUE</h2><p class="muted">Critérios objetivos, atualizados a cada temporada.</p>
+    ${list('Melhores do mundo','Os 10 maiores overalls do jogo, atualizados a cada temporada',[...all].sort((a,b)=>(ovrOf(b)-ovrOf(a))||((b.lastRt??6)-(a.lastRt??6))),ovrOf)}
+    ${list('Artilheiros','Gols na temporada atual',all.filter(q=>q.s.j>0).sort((a,b)=>b.s.g-a.s.g),q=>q.s.g)}
+    ${list('Assistentes','Assistências na temporada atual',all.filter(q=>q.s.j>0).sort((a,b)=>b.s.a-a.s.a),q=>q.s.a)}
+    ${list('Mais valiosos','Os 10 jogadores de maior valor de mercado, de todos os times',[...all].sort((a,b)=>valueOf(b)-valueOf(a)),q=>'€ '+valueOf(q)+' mi · overall '+ovrOf(q))}
+  </div>`;
+}
+function renderMarket(){
+  const p=me();
+  const status=p.contract.years>=2?'Ativo':p.contract.years===1?'Próximo do fim':'Expirado';
+  const expiring=Object.values(S.players)
+    .filter(q=>q.id!==S.meId&&q.contract.years<=1&&!q.keep)
+    .sort((a,b)=>ovrFrom(b.attr,b.pos)-ovrFrom(a.attr,a.pos))
+    .slice(0,6)
+    .map(q=>`<div class="opt"><div><b>${q.name}</b><div class="muted">${q.pos} · ${S.teams[q.team].name}</div></div><div style="text-align:right"><b>${ovrFrom(q.attr,q.pos)}</b><div class="muted">€ ${valueOf(q)} mi</div></div></div>`).join('');
+  const hist=S.transfers.slice().reverse().slice(0,20).map(t=>`<div class="opt" style="display:block"><b>${t.name}</b> <span class="muted">${t.type} · temporada ${t.season}</span><div class="muted">${t.from} → ${t.to}${t.salary?` · ${annualSalaryText(t.salary)}`:''}</div></div>`).join('');
+  const news=S.marketNews.length?S.marketNews.map(n=>`<div class="log">${n}</div>`).join(''):'<p class="muted">Sem movimentações na última temporada.</p>';
+  return `
+  <div class="sec">
+    <h2>Seu contrato</h2>
+    <div class="grid2">
+      <div class="stat"><b>${p.contract.years}</b><span>anos restantes</span></div>
+      <div class="stat"><b>${annualSalaryText(p.contract.salary)}</b><span>salário contratado · ${status}</span></div>
+      <div class="stat"><b>€ ${valueOf(p)}</b><span>valor de mercado (mi)</span></div>
+      <div class="stat"><b>${S.teams[p.team].name}</b><span>clube atual</span></div>
+    </div>
+  </div>
+  <div class="sec"><h2>Contratos próximos do fim</h2>${expiring||'<p class="muted">Nenhum contrato terminando.</p>'}</div>
+  <div class="sec"><h2>Movimentações recentes</h2>${news}</div>
+  <div class="sec"><h2>Histórico de transferências</h2>${hist||'<p class="muted">Nenhuma transferência ainda.</p>'}</div>`;
+}
+function changeTactic(v){S.tactics=v;S.coach.trust=clamp(S.coach.trust+(v==='Equilibrado'?1:0),0,100);render();}
+function trainNow(focus){
+  const p=me(),used=S.trainingUsed||0;
+  if(used>=1){S.err='Você já concluiu o treino obrigatório deste período.';return render();}
+  const map={
+    'Físico':['fis','vel'],
+    'Inteligência':['pas','def','pst'],
+    'Controle':['dri','pas'],
+    'Chute':['fin'],
+    'Magia':['dri','pas','fin']
+  };
+  if(!map[focus])return;
+  const current=ovrFrom(p.attr,p.pos),potential=Math.max(0,(p.pot||current)-current);
+  const gain=clamp(.55+potential*.035,.55,1.35);
+  map[focus].forEach((k,i)=>{if(p.attr[k]!=null){const roleFactor=1+(p.roleBoost?.[k]||0)*.18;p.attr[k]=clamp(Math.round(p.attr[k]+gain*(i===0?1:.55)*roleFactor),30,99);}});
+  S.trainingAttrs=S.trainingAttrs||[];S.trainingAttrs[used]=focus;S.trainingUsed=used+1;
+  p.fitness=clamp((p.fitness??80)-4,20,100);p.morale=clamp(p.morale+2,0,100);S.coach.trust=clamp(S.coach.trust+1,0,100);
+  S.news.unshift({season:S.season,text:`${p.name} conclui o treino de ${focus}.`});render();
+}
+function toggleCaptain(){me().captain=!me().captain;me().morale=clamp(me().morale+2,0,100);render();}
+function promoteYouth(id){const q=S.players[id];if(!q||q.team!==me().team)return;const t=S.teams[q.team];q.keep=false;q.contract={years:3,salary:salaryOf(q)};q.morale=70;t.squad.push(id);S.youthPromoted.push(id);S.academy=S.academy.filter(a=>a.id!==id);S.news.unshift({season:S.season,text:`${q.name} sobe da base do ${t.name} para o elenco profissional.`});render();}
+function renderSquad(){const p=me(),team=S.teams[p.team],members=team.squad.map(id=>S.players[id]).filter(Boolean).sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||ovrFrom(b.attr,b.pos)-ovrFrom(a.attr,a.pos));const groups=POS.map(pos=>`<div class="sec"><h2>${pos}</h2>${members.filter(q=>q.pos===pos).map(q=>`<div class="opt"><div><b>${esc(q.name)}</b><div class="muted">${q.age} anos · ${q.captain?'capitão · ':''}${q.inj?'lesionado · ':''}moral ${q.morale??60} · condição ${q.fitness??85}</div></div><b>${ovrFrom(q.attr,q.pos)}</b></div>`).join('')||'<p class="muted">Sem jogadores.</p>'}</div>`).join('');return `<div class="sec"><h2>Elenco do ${esc(team.name)}</h2><p class="muted">${members.length} jogadores · escalação automática por posição, overall, condição e moral. Onze titulares e até cinco opções de banco.</p>${groups}</div><div class="sec"><h2>Camisa e liderança</h2><p class="muted">Sua camisa: ${p.shirt||10}. ${p.captain?'Você é o capitão.':'O capitão é escolhido pelo treinador.'}</p><button onclick="toggleCaptain()">${p.captain?'Deixar a braçadeira':'Assumir a braçadeira'}</button></div>`;}
+function renderManagement(){const p=me(),academy=S.academy.filter(a=>a.team===S.teams[p.team].name).map(a=>S.players[a.id]).filter(Boolean);return `<div class="sec"><h2>Base e jovens</h2>${academy.map(q=>`<div class="opt"><div><b>${esc(q.name)}</b><div class="muted">${q.pos} · ${q.age} anos · potencial ${q.pot} · overall ${ovrFrom(q.attr,q.pos)}</div></div><button onclick="promoteYouth(${q.id})">Promover</button></div>`).join('')||'<p class="muted">A base ainda não revelou jogadores para seu clube. Novos talentos podem surgir ao fim das temporadas.</p>'}</div><div class="sec"><h2>Torcida</h2><div class="bar"><i style="width:${S.fanSupport??55}%"></i></div><p class="muted">Apoio: ${S.fanSupport??55}/100</p></div>`;}
+
+function renderBlock(){
+  const b=S.lastBlock;
+  const rows=b.matches.map(m=>{
+    const parts=!m.played?['você ficou de fora']:[m.g?`${m.g} gol${m.g>1?'s':''}`:'',m.a?`${m.a} assist.`:'',m.dr?`${m.dr} drible${m.dr>1?'s':''}`:'',m.y?'amarelo':'',m.r?'vermelho':'',m.inj?'lesão':'',m.mvp?'melhor em campo':''];
+    const detail=parts.filter(Boolean).join(' · ')||'sem lances de destaque';
+    return `<div class="opt" style="display:block"><div class="row"><span class="muted">${m.tag}</span><b>nota ${m.played?m.rating.toFixed(1):'—'}</b></div><div>${m.text}</div><div class="muted">${detail}</div></div>`;
+  }).join('');
+  const heading=b.kind==='continental'?`Fase europeia ${b.phaseNum} de 2`:`Período ${b.phaseNum} de ${TOTAL_BLOCKS}`;
+  return `<div class="sheet">
+    <h1>${heading}</h1>
+    <p class="muted">${b.kind==='continental'?'Rodadas europeias':'Calendário misto (liga, copas e torneios continentais)'} · ${b.from} a ${b.to}</p>
+    <div class="grid2" style="margin-top:14px">
+      <div class="stat"><b>${b.g}</b><span>gols</span></div>
+      <div class="stat"><b>${b.a}</b><span>assistências</span></div>
+      <div class="stat"><b>${b.dr}</b><span>dribles</span></div>
+      <div class="stat"><b>${b.cons}%</b><span>consistência defensiva</span></div>
+    </div>
+    <h2 style="margin-top:16px">Partidas</h2>
+    ${rows}
+    <p class="muted" style="margin-top:12px">Na temporada até agora: ${me().s.g} gols e ${me().s.a} assistências.</p>
+    ${S.objectiveResult?`<p class="muted">${esc(S.objectiveResult)}</p>`:''}
+    <button class="primary" style="width:100%;margin-top:16px" onclick="continueAfterBlock()">Continuar</button>
+  </div>`;
+}
+function renderReport(){
+  const r=S.report,e=r.evo,m=r.mine,n=r.nat;
+  const contHtml=r.contRes.map(c=>`<div class="opt"><span>${c.name}</span><b>${c.res}</b></div>`).join('');
+  const awardsHtml=r.awards.map(a=>`${trophyCard(a.award,`${a.name} · ${a.team}${a.me?' · VOCÊ':''}`)}`).join('')||'<p class="muted">Nenhum prêmio individual.</p>';
+  const natHtml=`
+    <h2 style="margin-top:16px">Seleção · ${n.nation}</h2>
+    <p class="muted">${n.convoked?'Convocado':'Não convocado'} · ${n.kind}${n.qualified?' · classificado para a Copa':''}</p>
+    <div class="grid2" style="margin-top:8px">
+      <div class="stat"><b>${n.j}</b><span>jogos</span></div>
+      <div class="stat"><b>${n.g}</b><span>gols</span></div>
+      <div class="stat"><b>${n.a}</b><span>assistências</span></div>
+      <div class="stat"><b>${n.champion?'Sim':'Não'}</b><span>campeã da Copa</span></div>
+    </div>
+    ${n.matches.length?n.matches.map(x=>`<div class="log">${x}</div>`).join(''):''}`;
+  const evoHtml=`
+    <h2 style="margin-top:16px">Evolução</h2>
+    <div class="grid2">
+      <div class="stat"><b>${e.ovrBefore} → ${e.ovrAfter}</b><span>overall</span></div>
+      <div class="stat"><b style="font-size:22px">${potTier(e.potAfter)}</b><span>potencial${e.potUp?' (subiu)':''}</span></div>
+    </div>
+    <p style="margin-top:10px"><b>Melhoraram:</b> ${e.up.join(' · ')||'nenhum atributo'}</p>
+    <p style="margin-top:6px"><b>Diminuíram:</b> ${e.down.join(' · ')||'nenhum atributo'}</p>
+    <p class="muted" style="margin-top:8px">Potencial restante: ${Math.max(0,e.potAfter-e.ovrAfter)} pontos · ${e.tierAfter}</p>
+    <p class="muted" style="margin-top:4px">Fase: ${e.phaseBefore} → ${e.phaseAfter}</p>
+    <p style="margin-top:10px">${e.summary}</p>`;
+  return `<div class="sheet">
+    <h1>Temporada ${r.season}</h1>
+    <p class="muted">${r.team} · ${r.league}</p>
+    <p style="margin:12px 0">${r.finalPos===1?'Campeão do campeonato.':`${r.finalPos}º lugar no campeonato.`}</p>
+    ${contHtml}
+    ${r.titlesThis.length?`<div style="margin-top:12px"><b>Títulos conquistados</b>${r.titlesThis.map(n=>trophyCard(n,`Temporada ${r.season}`)).join('')}</div>`:''}
+    <h2 style="margin-top:16px">Sua temporada</h2>
+    <div class="grid2">
+      <div class="stat"><b>${m.j}</b><span>jogos (${m.st} como titular)</span></div>
+      <div class="stat"><b>${m.g}</b><span>gols</span></div>
+      <div class="stat"><b>${m.a}</b><span>assistências</span></div>
+      <div class="stat"><b>${m.dr}</b><span>dribles</span></div>
+    </div>
+    <p class="muted" style="margin-top:10px">${m.min} minutos · nota média ${m.rating??'—'} · ${m.sv||0} defesas · ${m.motm} melhor(es) em campo · consistência defensiva ${m.cons}%</p>
+    <p class="muted" style="margin-top:6px">Cartões amarelos: ${m.y} · vermelhos: ${m.r} · lesões: ${m.inj} · pênaltis convertidos: ${m.pen} · gols de falta: ${m.fk}</p>
+    <h2 style="margin-top:16px">Prêmios da temporada</h2>
+    ${awardsHtml}
+    ${natHtml}
+    <h2 style="margin-top:16px">Contrato e mercado</h2>
+    <p class="muted">${r.contract.years} ano(s) restantes · ${moneyText(periodSalary())} por período · valor de mercado € ${r.contract.value} mi (antes: € ${r.contract.valueBefore} mi)</p>
+    <p class="muted" style="margin-top:6px">Personalidade (${r.pers}): ${PERS[r.pers]}</p>
+    <h2 style="margin-top:16px">Momentos importantes</h2>
+    ${(r.momentos||[]).map(x=>`<div class="log">${x}</div>`).join('')||'<p class="muted">Nenhum momento marcante nesta temporada.</p>'}
+    <h2 style="margin-top:16px">Recordes alcançados</h2>
+    ${(r.recordes||[]).map(x=>`<div class="log">${x}</div>`).join('')||'<p class="muted">Nenhum recorde batido nesta temporada.</p>'}
+    ${evoHtml}
+    <button class="primary" style="width:100%;margin-top:18px" onclick="afterReport()">${r.last?'Ver resumo da carreira':'Escolher atributo para melhorar'}</button>
+  </div>`;
+}
+function renderUpgrade(){
+  const p=me();
+  return `<div class="sheet">
+    <h1>Treino de temporada</h1>
+    <p class="muted" style="margin:6px 0 12px">Escolha um atributo para receber +2.</p>
+    ${ATTRS_BY_POS[p.pos].map(k=>`<div class="opt"><span>${ATTR_LABEL[k]}</span><span style="display:flex;align-items:center;gap:12px"><b style="font-family:'Barlow Condensed',sans-serif;font-size:22px">${p.attr[k]}</b><button onclick="upgrade('${k}')">+2</button></span></div>`).join('')}
+  </div>`;
+}
+function renderTransfer(){
+  const p=me(),T=S.teams[p.team],y=p.contract.years;
+  const offers=S.offers.map((o,i)=>{
+    const X=S.teams[o.t];
+    return `<div class="opt" style="display:block">
+      <div class="row"><div><b>${X.name}</b><div class="muted">${LEAGUE_DEFS[X.li].name} · força ${Math.round(X.rating)}</div></div><span class="tag">${o.type==='loan'?'Empréstimo':'Transferência'}</span></div>
+      <div class="muted" style="margin:6px 0">Salário ${annualSalaryText(o.salary)} · ${o.years} ano(s)${o.note?` · ${o.note}`:''}</div>
+      <div class="grid2"><button ${o.negotiated?'disabled':''} onclick="negotiate(${i})">Negociar salário</button><button class="primary" onclick="acceptOffer(${i})">Aceitar</button></div>
+    </div>`;
+  }).join('');
+  return `<div class="sheet">
+    <h1>Mercado</h1>
+    <p class="muted">Contrato: ${y} ano(s) · ${annualSalaryText(p.contract.salary)} · valor de mercado € ${valueOf(p)} mi</p><p class="muted">Representante: ${esc(p.agent||'Agente independente')} · bônus por temporada: € ${p.contract.bonus||0} mi</p>
+    ${S.offersNote?`<p class="warn" style="margin-top:8px">${S.offersNote}</p>`:''}
+    <h2 style="margin-top:14px">Propostas recebidas (${S.offers.length})</h2>
+    ${offers||'<p class="muted">Nenhuma proposta no momento.</p>'}
+    <div style="margin-top:14px;display:grid;gap:10px">
+      <button onclick="stay()">Ficar no ${T.name}</button>
+    </div>
+    ${y===0?'<p class="muted" style="margin-top:10px">Seu contrato expirou: você precisa aceitar uma proposta ou renovar.</p>':''}
+  </div>`;
+}
+function renderContract(){
+  const p=me(),o=S.pendingOffer;if(!o)return '<div class="sheet"><p>Não há contrato pendente.</p><button onclick="stay()">Continuar</button></div>';
+  const team=S.teams[o.t];
+  return `<div class="sheet contract-scene"><h1>Contrato profissional</h1><p class="muted">Leia os termos antes de assinar.</p>
+    <div class="paper"><div class="paper-head">${esc(team.name)} · CONTRATO DE ATLETA</div><p>Eu, <b>${esc(p.name)}</b>, aceito representar o clube <b>${esc(team.name)}</b> pelo período de <b>${o.years} temporadas</b>, com salário anual de <b>${annualSalaryText(o.salary)}</b>.</p><p>Declaro que li e concordo com as condições deste contrato.</p><div class="signature-line"><span class="signature-ink">${esc(p.name)}</span></div><small>Assinatura do jogador</small><div class="pen">✒️</div></div>
+    <div class="sign-hand">✍️</div><p class="muted">A mão assina o documento em seu nome.</p>
+    <button class="primary" style="width:100%" onclick="signContract()">Assinar contrato</button>
+  </div>`;
+}
+function renderJersey(){
+  const p=me(),c=S.contractTransfer,nums=eligibleShirts();
+  const max=ovr()>=90?99:ovr()>=80?50:ovr()>=70?30:20;
+  return `<div class="sheet"><h1>Bem-vindo ao ${esc(c?.to||'novo clube')}!</h1><p class="muted">Em primeira pessoa: pegue sua nova camisa e escolha seu número.</p>
+    <div class="jersey-scene"><div class="arm left-arm"></div><div class="jersey"><span>${esc(c?.to||'CLUBE')}</span><b id="jerseyNo">?</b></div><div class="arm right-arm"></div><div class="hands">👐</div></div>
+    <p class="muted">Seu overall é ${ovr()}. ${max===99?'Você pode escolher qualquer número disponível.':`Seu nível permite números de 1 a ${max}.`}</p>
+    <label for="shirtChoice">Número da camisa</label><select id="shirtChoice">${nums.map(n=>`<option value="${n}" ${n===(p.shirt||10)?'selected':''}>${n}</option>`).join('')}</select>
+    <button class="primary" style="width:100%;margin-top:14px" onclick="me().shirt=Number(document.getElementById('shirtChoice').value);finishSigning()">Pegar a camisa e concluir</button>
+  </div>`;
+}
+function renderRandomEvent(){
+  const e=S.currentEvent;
+  if(!e)return `<div class="sheet"><h1>Temporada pronta</h1><button class="primary" onclick="continueAfterCareerEvent()">Continuar</button></div>`;
+  return `<div class="sheet">
+    <div class="tag">Evento aleatório · Temporada ${S.season}</div>
+    <h1 style="margin-top:10px">${e.title}</h1>
+    <p style="margin:12px 0 18px">${e.text}</p>
+    <div style="display:grid;gap:10px">
+      <button class="primary" onclick="chooseCareerEvent('a')">${e.a}</button>
+      <button onclick="chooseCareerEvent('b')">${e.b}</button>
+    </div>
+    <p class="muted" style="margin-top:14px">Sua escolha pode afetar moral, torcida, treinador ou dinheiro.</p>
+  </div>`;
+}
+function renderRandomEventResult(){
+  return `<div class="sheet"><h1>Consequências do evento</h1><p style="margin:12px 0">${S.eventResult||'Sua escolha foi registrada.'}</p><p class="muted">Saldo de eventos da carreira: ${moneyText(S.money||0)} · O acontecimento foi salvo no histórico.</p><button class="primary" style="width:100%;margin-top:18px" onclick="continueAfterCareerEvent()">Começar a temporada</button></div>`;
+}
+function renderEnd(){
+  const p=me(),c=sumCareer(p),T=S.teams[p.team];
+  const hall=c.g>=80||c.awards.length>=1||S.titles.length>=1;
+  return `<div class="sheet">
+    <h1>${S.report&&S.report.last&&p.age>=RETIRE_AGE?'Aposentadoria':'Carreira encerrada'}</h1>
+    <p class="muted" style="margin:6px 0 14px">${p.name} · ${p.pos} · ${T.name} · ${phaseOf(p.age)}</p>
+    <div class="grid2">
+      <div class="stat"><b>${S.titles.length}</b><span>títulos de clube</span></div>
+      <div class="stat"><b>${S.natTitles.length}</b><span>títulos internacionais</span></div>
+      <div class="stat"><b>${c.awards.length}</b><span>prêmios individuais</span></div>
+      <div class="stat"><b>${c.g}</b><span>gols</span></div>
+      <div class="stat"><b>${c.a}</b><span>assistências</span></div>
+      <div class="stat"><b>${ovr()}</b><span>overall final</span></div>
+    </div>
+    <p class="muted" style="margin-top:14px">${hall?'Sua carreira entra no Hall da Fama.':'Sua carreira será arquivada.'}</p>
+    <button class="primary" style="width:100%;margin-top:18px" onclick="finishCareer()">Salvar e voltar ao menu</button>
+  </div>`;
+}
+function renderModal(){
+  if(S.stage==='celebration')return renderCelebration();
+  if(S.stage==='block')return renderBlock();
+  if(S.stage==='report')return renderReport();
+  if(S.stage==='upgrade')return renderUpgrade();
+  if(S.stage==='transfer')return renderTransfer();
+  if(S.stage==='contract')return renderContract();
+  if(S.stage==='jersey')return renderJersey();
+  if(S.stage==='randomEvent')return renderRandomEvent();
+  if(S.stage==='randomEventResult')return renderRandomEventResult();
+  if(S.stage==='end')return renderEnd();
+  return '';
+}
+
+function renderInner(){
+  const app=document.getElementById('app');
+  const m=document.getElementById('modal');
+  let html='',modal='';
+  if(view==='menu')html=renderMenu();
+  else if(view==='create')html=renderCreate();
+  else if(view==='archive')html=renderArchive();
+  else if(view==='ranking')html=renderRanking();
+  else if(view==='records')html=renderRecords();
+  else if(view==='world')html=renderWorld();
+  else{
+    html=renderGame();
+    modal=renderModal();
+    if(!lsSet('mrcraque-atual',S)){S.saveWarning='Não foi possível salvar automaticamente. Libere espaço no navegador antes de continuar.';}else S.saveWarning='';
+  }
+  app.innerHTML=html;
+  m.innerHTML=modal;
+  m.style.display=modal?'flex':'none';
+}
+function render(){
+  try{renderInner();}catch(e){console.error(e);const a=document.getElementById('app');if(a)a.innerHTML=`<div class="sec top" style="padding-top:14px"><h2>Algo deu errado</h2><p class="warn">${e.message}</p><button class="primary" onclick="view='menu';render()">Voltar ao menu</button></div>`;}
+}
+render();
+</script>
+</body>
+</html>
